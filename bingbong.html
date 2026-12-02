@@ -1,0 +1,2401 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Overdose Helper 101</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter (Clean readability) & JetBrains Mono (Doses/Stats) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Inter', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#090d16',
+            panel: '#0f1624',
+            panelLight: '#162033',
+            neonCyan: '#00f0ff',
+            neonEmerald: '#10b981',
+            neonAmber: '#f59e0b',
+            neonCrimson: '#ef4444',
+            neonPurple: '#a855f7',
+          },
+          boxShadow: {
+            'cyan-glow': '0 0 16px rgba(0, 240, 255, 0.25)',
+            'emerald-glow': '0 0 16px rgba(16, 185, 129, 0.25)',
+            'crimson-glow': '0 0 18px rgba(239, 68, 68, 0.35)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Subtle cyber grid background & custom scrollbars */
+    body {
+      background-color: #070a12;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(0, 240, 255, 0.08) 0%, transparent 55%),
+        linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 28px 28px, 28px 28px;
+      color: #e2e8f0;
+    }
+
+    /* Custom slim gamer scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b111e;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #00f0ff;
+    }
+
+    /* Segmented HP / Risk bar pattern */
+    .risk-bar-segments {
+      background-image: repeating-linear-gradient(
+        90deg,
+        transparent,
+        transparent 18px,
+        rgba(9, 13, 22, 0.85) 18px,
+        rgba(9, 13, 22, 0.85) 21px
+      );
+    }
+
+    /* Pie slice hover transitions */
+    .pie-slice {
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.2s ease;
+      transform-origin: center;
+      cursor: pointer;
+    }
+    .pie-slice:hover {
+      filter: brightness(1.22) drop-shadow(0 0 6px rgba(255, 255, 255, 0.35));
+    }
+
+    @keyframes pulseBorder {
+      0%, 100% { border-color: rgba(239, 68, 68, 0.5); }
+      50% { border-color: rgba(239, 68, 68, 1); }
+    }
+    .danger-pulse {
+      animation: pulseBorder 1.6s infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-3 sm:p-6 selection:bg-neonCyan selection:text-obsidian">
+
+  <!-- Toast Notification Banner (Replaces alert) -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-xs sm:max-w-sm"></div>
+
+  <!-- MAIN TACTICAL CONSOLE FRAME (Matches Wireframe Proportions) -->
+  <main class="w-full max-w-2xl bg-panel/95 backdrop-blur-md border-2 border-slate-700/80 rounded-2xl shadow-2xl shadow-black/80 overflow-hidden relative">
+
+    <!-- Top HUD Status Strip -->
+    <header class="bg-obsidian/90 border-b border-slate-800 px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-3 h-3 rounded-full bg-neonCyan shadow-cyan-glow"></div>
+        <div>
+          <h1 class="font-display text-sm sm:text-base font-bold tracking-tight text-white flex items-center gap-2">
+            Overdose Helper 101 <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-neonCyan/15 text-neonCyan border border-neonCyan/30">50 ITEMS</span>
+          </h1>
+        </div>
+      </div>
+
+      <!-- Quick All Supplements Search Trigger -->
+      <div class="flex items-center gap-2">
+        <button onclick="openCodexModal()" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-neonCyan border border-slate-700 hover:border-neonCyan/50 transition flex items-center gap-1.5" title="Browse & search all 50 supplements">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          <span>All Supplements (50)</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 1: MAIN WEBPAGE                                                  -->
+    <!-- ===================================================================== -->
+    <section id="main-dashboard-view" class="p-4 sm:p-6 space-y-5">
+
+      <!-- SECTION 1: SUPPLEMENTS ROW + DETAILED MODE TOGGLE + [>>] ALL SUPPLEMENTS BUTTON -->
+      <div class="space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="font-display text-xs font-bold uppercase tracking-wider text-slate-200 flex items-center gap-1.5">
+              <span class="text-neonCyan">&#9670;</span> Supplements
+            </span>
+            <span id="active-filter-label" class="text-[11px] font-mono text-neonCyan bg-neonCyan/10 px-2 py-0.5 rounded-md border border-neonCyan/20">ALL (50)</span>
+            <!-- Add All in Active Category button (visible when a specific category is selected) -->
+            <button id="add-all-category-btn" onclick="addAllInSelectedCategory()"
+              class="hidden text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-neonEmerald/20 hover:bg-neonEmerald hover:text-obsidian text-neonEmerald border border-neonEmerald/40 transition active:scale-95">
+              + Add All in Category
+            </button>
+          </div>
+
+          <!-- Detailed Mode Toggle (Beside All Supplements) -->
+          <div class="flex items-center gap-2">
+            <button id="detailed-mode-btn" onclick="toggleDetailedMode()"
+              class="text-xs font-medium px-2.5 py-1 rounded-lg border transition flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-slate-300 border-slate-700"
+              title="Color-code all supplements by mixing risk level (Green = Low, Amber = Low-Moderate, Red = Moderate)">
+              <span id="detailed-mode-dot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+              <span>Detailed Mode: <strong id="detailed-mode-state">OFF</strong></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Risk Color Legend (Shown when Detailed Mode is ON) -->
+        <div id="detailed-mode-legend" class="hidden flex flex-wrap items-center gap-3 text-[11px] font-medium bg-obsidian/80 border border-slate-800 rounded-lg px-3 py-1.5">
+          <span class="flex items-center gap-1 text-emerald-400"><span class="w-2 h-2 rounded-full bg-emerald-400"></span> Low Risk</span>
+          <span class="flex items-center gap-1 text-amber-300"><span class="w-2 h-2 rounded-full bg-amber-400"></span> Low-Moderate Risk</span>
+          <span class="flex items-center gap-1 text-red-400"><span class="w-2 h-2 rounded-full bg-red-400"></span> Moderate Risk</span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <!-- Scrollable Horizontal Supplement Chips -->
+          <div id="supplement-strip" class="flex-1 flex items-center gap-2 overflow-x-auto pb-1.5 pt-0.5 scroll-smooth">
+            <!-- Dynamically populated via JS -->
+          </div>
+
+          <!-- [>>] Enlarge Button (Opens Full 50-Supplement List Modal) -->
+          <button onclick="openCodexModal()" aria-label="View All Supplements" title="View All 50 Supplements"
+            class="shrink-0 px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-neonCyan hover:text-obsidian text-neonCyan font-semibold text-xs border border-neonCyan/40 shadow-cyan-glow transition active:scale-95 flex items-center gap-1">
+            <span class="hidden sm:inline">All</span>
+            <span class="font-mono font-bold">&gt;&gt;</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- SECTION 2: CATEGORIES ROW + [>>] ALL CATEGORIES BUTTON -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="font-display text-xs font-bold uppercase tracking-wider text-slate-200 flex items-center gap-1.5">
+            <span class="text-neonEmerald">&#9670;</span> Categories
+          </span>
+          <span class="text-[11px] text-slate-400">Filter by health goal</span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <!-- Scrollable Horizontal Category Chips -->
+          <div id="category-strip" class="flex-1 flex items-center gap-2 overflow-x-auto pb-1.5 pt-0.5 scroll-smooth">
+            <!-- Dynamically populated via JS -->
+          </div>
+
+          <!-- [>>] Enlarge Button (Opens Expanded Category Grid Modal) -->
+          <button onclick="openCategoryModal()" aria-label="View All Categories" title="View All 7 Health Categories"
+            class="shrink-0 px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-neonEmerald hover:text-obsidian text-neonEmerald font-semibold text-xs border border-neonEmerald/40 shadow-emerald-glow transition active:scale-95 flex items-center gap-1">
+            <span class="hidden sm:inline">All</span>
+            <span class="font-mono font-bold">&gt;&gt;</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Divider -->
+      <div class="border-t border-slate-800/90"></div>
+
+      <!-- SECTION 3: SPLIT PANEL (Left: Overdose Meter + Clear All | Right: Selected List Button & Risk Level Meter) -->
+      <div class="grid grid-cols-1 sm:grid-cols-12 gap-5 items-stretch pt-1">
+
+        <!-- LEFT: OVERDOSE METER (Interactive SVG Pie/Donut Chart + Clear All Button) -->
+        <div class="sm:col-span-7 bg-obsidian/80 border border-slate-800 rounded-2xl p-4 flex flex-col items-center justify-between relative">
+          <div class="w-full flex items-center justify-between mb-1">
+            <span class="font-display text-xs font-bold uppercase tracking-wider text-slate-200">Overdose Meter</span>
+            <span id="overdose-status-badge" class="text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">SAFE AMOUNT</span>
+          </div>
+
+          <!-- SVG Pie / Donut Chart Container -->
+          <div class="relative w-52 h-52 sm:w-56 sm:h-56 flex items-center justify-center my-1">
+            <svg id="overdose-pie-svg" viewBox="-115 -115 230 230" class="w-full h-full overflow-visible">
+              <!-- Base circle -->
+              <circle cx="0" cy="0" r="96" fill="#0b111e" stroke="#1e293b" stroke-width="2" />
+              <circle cx="0" cy="0" r="64" fill="none" stroke="#1e293b" stroke-width="1" stroke-dasharray="3 3" />
+              <circle cx="0" cy="0" r="32" fill="none" stroke="#1e293b" stroke-width="1" stroke-dasharray="2 2" />
+              <!-- Dynamic Slices Group -->
+              <g id="pie-slices-group"></g>
+              <!-- Center Hub -->
+              <circle cx="0" cy="0" r="24" fill="#090d16" stroke="#334155" stroke-width="1.5" />
+            </svg>
+
+            <!-- Center Readout -->
+            <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+              <span id="pie-center-count" class="font-display text-sm font-bold text-white">2</span>
+              <span class="text-[8px] font-mono text-slate-400 uppercase tracking-tighter">ADDED</span>
+            </div>
+          </div>
+
+          <!-- Hover / Active Slice Readout Footer -->
+          <p id="pie-hover-info" class="text-xs text-slate-400 text-center min-h-[1.25rem] mt-1">
+            Click any slice to see details &amp; daily limit
+          </p>
+
+          <!-- Clear All Button directly below Overdose Meter -->
+          <button id="meter-clear-all-btn" onclick="clearLoadout()"
+            class="mt-3 w-full py-2 px-3 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 font-medium text-xs transition flex items-center justify-center gap-1.5 active:scale-[0.99]">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            <span>Clear All</span>
+          </button>
+        </div>
+
+        <!-- RIGHT: MY SUPPLEMENT LIST BUTTON + RISK LEVEL METER -->
+        <div class="sm:col-span-5 flex flex-col justify-between gap-4 h-full">
+
+          <!-- Shopping Cart / My Supplement List Trigger -->
+          <button onclick="toggleCartView(true)"
+            class="w-full bg-slate-800/90 hover:bg-slate-800 border-2 border-neonCyan/50 hover:border-neonCyan rounded-2xl p-4 flex items-center justify-between group transition shadow-cyan-glow active:scale-[0.98]">
+            <div class="flex items-center gap-3">
+              <div class="relative p-2.5 rounded-xl bg-neonCyan/15 text-neonCyan group-hover:bg-neonCyan group-hover:text-obsidian transition">
+                <!-- Shopping Cart SVG Icon -->
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+                </svg>
+                <span id="cart-badge-count" class="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-neonEmerald text-obsidian font-mono font-bold text-xs flex items-center justify-center shadow">
+                  2
+                </span>
+              </div>
+              <div class="text-left">
+                <div class="font-display text-xs sm:text-sm font-bold text-white">My Supplement List</div>
+              </div>
+            </div>
+            <span class="font-mono text-neonCyan text-sm font-bold group-hover:translate-x-0.5 transition">&rarr;</span>
+          </button>
+
+          <!-- RISK LEVEL METER -->
+          <div id="risk-meter-card" class="flex-1 bg-obsidian/80 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between space-y-3">
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="font-display text-xs font-bold uppercase tracking-wider text-slate-200">Risk Level</span>
+                <span id="risk-level-text" class="font-mono text-xs font-bold text-emerald-400">LOW (18%)</span>
+              </div>
+
+              <!-- Segmented Progress Bar -->
+              <div class="w-full h-6 bg-slate-900 rounded-lg p-1 border border-slate-700 overflow-hidden relative">
+                <div id="risk-level-fill" class="h-full rounded transition-all duration-500 bg-emerald-500 risk-bar-segments" style="width: 18%;"></div>
+              </div>
+            </div>
+
+            <!-- Dynamic Interaction & Pairing Feed -->
+            <div id="stack-interaction-summary" class="space-y-1.5 text-xs bg-slate-900/90 border border-slate-800/90 rounded-xl p-2.5 max-h-40 overflow-y-auto">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 2: MY SUPPLEMENT LIST / CART MENU                                -->
+    <!-- ===================================================================== -->
+    <section id="cart-loadout-view" class="hidden p-4 sm:p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="p-2 rounded-xl bg-neonCyan/15 text-neonCyan border border-neonCyan/30">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+            </svg>
+          </div>
+          <div>
+            <h2 class="font-display text-sm sm:text-base font-bold text-white">My Supplement List &amp; Inventory</h2>
+            <p class="text-[11px] text-slate-400">Adjust amounts, remove items, or update stock status</p>
+          </div>
+        </div>
+
+        <button onclick="clearLoadout()" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 transition">
+          Clear All
+        </button>
+      </div>
+
+      <!-- Added Items List -->
+      <div id="cart-items-list" class="space-y-2.5 max-h-[340px] overflow-y-auto pr-1">
+        <!-- Populated dynamically via JS -->
+      </div>
+
+      <!-- Detailed Mixing Warnings & Helpful Pairings Panel inside List -->
+      <div id="cart-detailed-alerts" class="bg-obsidian/90 border border-slate-800 rounded-xl p-3 space-y-2 text-xs">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Bottom Return Button -->
+      <div class="pt-2 flex items-center justify-between gap-3">
+        <button onclick="toggleCartView(false)"
+          class="w-full py-3 px-4 rounded-xl bg-neonCyan hover:bg-cyan-300 text-obsidian font-display font-bold text-xs sm:text-sm tracking-wide uppercase shadow-cyan-glow transition active:scale-[0.99] flex items-center justify-center gap-2">
+          <span>&larr;</span> Return to Add Menu
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 1: SUPPLEMENT DETAILS & ADD/REMOVE CARD                           -->
+  <!-- ======================================================================= -->
+  <div id="inspect-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4" onclick="closeModalOnBackdrop(event, 'inspect-modal')">
+    <div class="w-full max-w-xl max-h-[90vh] bg-panel border-2 border-neonCyan/50 rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+      <!-- Modal Header -->
+      <div class="bg-obsidian px-5 py-3.5 border-b border-slate-800 flex items-start justify-between gap-3 shrink-0">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="inspect-back-btn" onclick="returnFromInspect()" class="hidden text-[11px] font-medium px-2.5 py-0.5 rounded bg-slate-800 hover:bg-neonCyan hover:text-obsidian text-neonCyan border border-neonCyan/40 transition">
+              &larr; Back
+            </button>
+            <span id="inspect-category-tag" class="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-neonCyan/15 text-neonCyan border border-neonCyan/30">CATEGORY</span>
+            <span id="inspect-risk-badge" class="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full">LOW</span>
+          </div>
+          <h3 id="inspect-title" class="font-display text-base sm:text-lg font-bold text-white mt-1.5">Supplement Name</h3>
+        </div>
+        <button onclick="closeModal('inspect-modal')" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Scrollable Modal Body -->
+      <div class="p-4 sm:p-5 space-y-3.5 overflow-y-auto flex-1">
+        <!-- Stats Grid: Daily RDA vs Overdose UL -->
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3">
+            <div class="text-[10px] font-mono text-slate-400 uppercase">Daily Recommended</div>
+            <div id="inspect-rda" class="font-mono text-xs sm:text-sm font-bold text-neonEmerald mt-0.5"></div>
+          </div>
+          <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3">
+            <div class="text-[10px] font-mono text-slate-400 uppercase">Overdose / Upper Limit</div>
+            <div id="inspect-ul" class="font-mono text-xs sm:text-sm font-bold text-neonAmber mt-0.5"></div>
+          </div>
+        </div>
+
+        <!-- 4 Structured Information Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="bg-obsidian/80 border border-slate-800 rounded-xl p-3">
+            <div class="text-[11px] font-semibold text-neonCyan uppercase mb-1">&#9881; Main Functions</div>
+            <p id="inspect-functions" class="text-xs text-slate-200 leading-relaxed"></p>
+          </div>
+          <div class="bg-obsidian/80 border border-slate-800 rounded-xl p-3">
+            <div class="text-[11px] font-semibold text-neonEmerald uppercase mb-1">&#9889; Key Effects &amp; Benefits</div>
+            <p id="inspect-effects" class="text-xs text-slate-200 leading-relaxed"></p>
+          </div>
+          <div class="bg-obsidian/80 border border-slate-800 rounded-xl p-3">
+            <div class="text-[11px] font-semibold text-neonAmber uppercase mb-1">&#9888; Deficiency Signs</div>
+            <p id="inspect-deficiency" class="text-xs text-slate-200 leading-relaxed"></p>
+          </div>
+          <div class="bg-obsidian/80 border border-slate-800 rounded-xl p-3">
+            <div class="text-[11px] font-semibold text-neonPurple uppercase mb-1">&#127811; Top Food Sources</div>
+            <p id="inspect-foods" class="text-xs text-slate-200 leading-relaxed"></p>
+          </div>
+        </div>
+
+        <!-- Multi-Compound / Form Breakdown -->
+        <div id="inspect-variants-box" class="hidden bg-slate-900/95 border border-neonCyan/30 rounded-xl p-3.5 space-y-2">
+          <div class="text-[11px] font-semibold text-neonCyan uppercase tracking-wider">&#129516; Compound &amp; Form Breakdown</div>
+          <div id="inspect-variants-list" class="space-y-2"></div>
+        </div>
+
+        <!-- Mixing & Interaction Notes -->
+        <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 space-y-1">
+          <div class="text-[11px] font-semibold text-slate-400 uppercase">Mixing &amp; Interaction Notes</div>
+          <p id="inspect-mixing-notes" class="text-xs text-slate-300 leading-relaxed"></p>
+        </div>
+      </div>
+
+      <!-- Sticky Footer: Dose Selector, Add/Update & Remove Buttons -->
+      <div class="bg-obsidian px-5 py-3.5 border-t border-slate-800 flex flex-wrap items-center gap-2.5 shrink-0">
+        <div class="flex items-center bg-slate-900 border border-slate-700 rounded-xl p-1">
+          <button onclick="adjustInspectQty(-1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-mono font-bold">-</button>
+          <span id="inspect-qty-display" class="w-16 text-center font-mono text-xs font-bold text-white">1x</span>
+          <button onclick="adjustInspectQty(1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-mono font-bold">+</button>
+        </div>
+
+        <button id="inspect-equip-btn" onclick="equipInspectedSupplement()"
+          class="flex-1 py-3 px-4 rounded-xl bg-neonEmerald hover:bg-emerald-400 text-obsidian font-display font-bold text-xs sm:text-sm tracking-wide uppercase shadow-emerald-glow transition active:scale-95">
+          + Add to List
+        </button>
+
+        <button id="inspect-remove-btn" onclick="removeInspectedSupplement()"
+          class="hidden py-3 px-3.5 rounded-xl bg-red-500/15 hover:bg-red-500/25 text-red-400 border border-red-500/40 font-semibold text-xs sm:text-sm transition active:scale-95">
+          Remove
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 2: ALL 50 SUPPLEMENTS LIST ([>>] Supplements Button)              -->
+  <!-- ======================================================================= -->
+  <div id="codex-modal" class="fixed inset-0 z-40 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6" onclick="closeModalOnBackdrop(event, 'codex-modal')">
+    <div class="w-full max-w-3xl max-h-[88vh] bg-panel border-2 border-neonCyan/50 rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+      <!-- Header -->
+      <div class="bg-obsidian px-5 py-3.5 border-b border-slate-800 flex items-center justify-between gap-3">
+        <div>
+          <h3 class="font-display text-sm sm:text-base font-bold text-white">All Supplements (50)</h3>
+          <p class="text-[11px] text-slate-400">Search by name or benefit, filter by risk level, or add an entire group</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <!-- Synced Detailed Mode Toggle inside All Supplements -->
+          <button id="codex-detailed-btn" onclick="toggleDetailedMode()"
+            class="text-xs font-medium px-2.5 py-1.5 rounded-lg border transition flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-slate-300 border-slate-700">
+            <span id="codex-detailed-dot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+            <span class="hidden sm:inline">Detailed Mode:</span>
+            <strong id="codex-detailed-state">OFF</strong>
+          </button>
+          <button onclick="closeModal('codex-modal')" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Search, Risk Filter & Dynamic Add All Bar -->
+      <div class="p-3.5 bg-slate-900/70 border-b border-slate-800 flex flex-col sm:flex-row gap-2.5">
+        <input id="codex-search-input" type="text" oninput="renderCodexGrid()" placeholder="Search e.g. Vitamin D, Sleep, Creatine, Iron..."
+          class="flex-1 bg-obsidian border border-slate-700 focus:border-neonCyan rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-500 outline-none font-sans" />
+        <select id="codex-risk-filter" onchange="renderCodexGrid()"
+          class="bg-obsidian border border-slate-700 focus:border-neonCyan rounded-xl px-3 py-2 text-xs font-medium text-slate-200 outline-none">
+          <option value="ALL">All Risk Levels (50)</option>
+          <option value="Low">Low Risk Only</option>
+          <option value="Low-Moderate">Low-Moderate Risk</option>
+          <option value="Moderate">Moderate Risk</option>
+        </select>
+        <button id="codex-add-all-btn" onclick="addAllFilteredInCodex()"
+          class="shrink-0 px-3.5 py-2 rounded-xl bg-neonEmerald hover:bg-emerald-400 text-obsidian font-semibold text-xs transition active:scale-95 shadow-emerald-glow">
+          + Add All Shown (50)
+        </button>
+      </div>
+
+      <!-- Scrollable 50-Item Grid -->
+      <div id="codex-grid" class="p-4 grid grid-cols-1 sm:grid-cols-2 gap-3 overflow-y-auto flex-1">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 3: ALL CATEGORIES SELECTOR ([>>] Categories Button)               -->
+  <!-- ======================================================================= -->
+  <div id="category-modal" class="fixed inset-0 z-40 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeModalOnBackdrop(event, 'category-modal')">
+    <div class="w-full max-w-2xl bg-panel border-2 border-neonEmerald/50 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
+      <div class="bg-obsidian px-5 py-3.5 border-b border-slate-800 flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="font-display text-sm sm:text-base font-bold text-white">Health Goal Categories</h3>
+          <p class="text-[11px] text-slate-400">Filter by category, add a full category at once, or click any item for details</p>
+        </div>
+        <button onclick="closeModal('category-modal')" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div id="category-modal-grid" class="p-4 grid grid-cols-1 sm:grid-cols-2 gap-3 overflow-y-auto flex-1">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- JAVASCRIPT APPLICATION LOGIC & 50-SUPPLEMENT DATABASE                   -->
+  <!-- ======================================================================= -->
+  <script>
+    // 1. SEVEN FUNCTIONAL CATEGORIES
+    const CATEGORIES = [
+      { id: 'ALL', label: 'All Supplements (50)', short: 'All', icon: '⚡', desc: 'Browse all 50 supplements in one place.' },
+      { id: 'Energy', label: 'Cellular Energy & Metabolism', short: 'Energy', icon: '🔋', desc: 'Converts food into energy and reduces physical or mental fatigue.' },
+      { id: 'Brain & Sleep', label: 'Brain, Focus, Mood & Sleep', short: 'Sleep & Brain', icon: '🧠', desc: 'Supports focus, stress balance, nerve health, and restful sleep.' },
+      { id: 'Muscle', label: 'Muscle Growth & Performance', short: 'Muscle', icon: '💪', desc: 'Builds muscle, boosts workout strength, blood flow, and hydration.' },
+      { id: 'Bone & Skin', label: 'Bone, Joint & Skin/Hair', short: 'Bone & Skin', icon: '🦴', desc: 'Maintains bone density, joint cushioning, and healthy skin, hair, and nails.' },
+      { id: 'Immunity', label: 'Immune Defense & Antioxidant', short: 'Immunity', icon: '🛡️', desc: 'Strengthens immune defenses and protects cells from oxidative stress.' },
+      { id: 'Heart & Blood', label: 'Heart, Blood & Oxygen', short: 'Heart & Blood', icon: '❤️', desc: 'Supports healthy red blood cells and oxygen transport.' },
+      { id: 'Gut Health', label: 'Digestion & Gut Health', short: 'Gut Health', icon: '🌿', desc: 'Supports digestion, gut lining integrity, and healthy gut bacteria.' }
+    ];
+
+    // 2. COMPLETE 50-SUPPLEMENT DATABASE WITH DETAILED DOSSIER & COMPOUND VARIANTS
+    const SUPPLEMENTS_DB = [
+      {
+        id: 'vit-c',
+        name: 'Vitamin C (Ascorbic Acid)',
+        shortName: 'Vit C',
+        category: 'Immunity',
+        functions: 'Water-soluble electron donor; essential cofactor for prolyl/lysyl hydroxylase enzymes in collagen synthesis, L-carnitine production, and norepinephrine synthesis.',
+        effects: 'Strengthens white blood cell chemotaxis and barrier immunity, accelerates wound/skin repair, neutralizes free radicals, and triples non-heme iron absorption.',
+        deficiency: 'Fatigue, bleeding or swollen gums, easy bruising, slow wound healing, dry corkscrew hair, and weakened immune defense (severe: scurvy).',
+        foods: 'Bell peppers, kiwi, strawberries, oranges, broccoli, Brussels sprouts, and acerola cherry.',
+        rdaText: '75–90 mg',
+        ulText: '2,000 mg (GI upset / diarrhea)',
+        doseUnit: 'mg',
+        standardDose: 500,
+        ulNumeric: 2000,
+        riskLevel: 'Low',
+        mixingNotes: 'Safe with almost all vitamins. Actively boosts Iron absorption when taken together.'
+      },
+      {
+        id: 'vit-b1',
+        name: 'Vitamin B1 (Thiamine)',
+        shortName: 'Vit B1',
+        category: 'Energy',
+        functions: 'Coenzyme (Thiamine Pyrophosphate) required for pyruvate dehydrogenase and alpha-ketoglutarate dehydrogenase in the Krebs cycle.',
+        effects: 'Converts dietary carbohydrates into usable cellular ATP energy, supports nerve impulse conduction, and prevents mental brain fog.',
+        deficiency: 'Persistent fatigue, irritability, poor memory, nerve tingling/numbness in extremities, muscle weakness, and loss of appetite.',
+        foods: 'Pork tenderloin, sunflower seeds, lentils, black beans, whole oats, trout, and nutritional yeast.',
+        rdaText: '1.1–1.2 mg',
+        ulText: 'No established UL (Excess excreted)',
+        doseUnit: 'mg',
+        standardDose: 50,
+        ulNumeric: 500,
+        riskLevel: 'Low',
+        mixingNotes: 'Synergizes well with other B-complex vitamins and Magnesium.'
+      },
+      {
+        id: 'vit-b2',
+        name: 'Vitamin B2 (Riboflavin)',
+        shortName: 'Vit B2',
+        category: 'Energy',
+        functions: 'Precursor to FMN and FAD coenzymes that shuttle electrons in the mitochondrial electron transport chain and regenerate glutathione.',
+        effects: 'Sustains cellular energy production, protects cells from oxidative stress, supports healthy vision/cornea, and helps reduce migraine frequency.',
+        deficiency: 'Cracks at corners of the mouth (angular cheilitis), magenta swollen tongue, sore throat, light sensitivity, and skin redness.',
+        foods: 'Beef liver, eggs, dairy milk/yogurt, almonds, mushrooms, salmon, and spinach.',
+        rdaText: '1.1–1.3 mg',
+        ulText: 'No established UL (Harmless bright yellow urine)',
+        doseUnit: 'mg',
+        standardDose: 25,
+        ulNumeric: 400,
+        riskLevel: 'Low',
+        mixingNotes: 'No negative interactions; works synergistically with Iron and Vitamin B6.'
+      },
+      {
+        id: 'vit-b3',
+        name: 'Vitamin B3 (Niacin / Niacinamide)',
+        shortName: 'Vit B3',
+        category: 'Energy',
+        functions: 'Synthesizes NAD+ and NADP+ coenzymes vital for redox energy metabolism, sirtuin activation, and PARP DNA repair enzymes.',
+        effects: 'Fuels cellular ATP output, supports skin ceramide barrier resilience, and (in nicotinic acid form) modulates blood cholesterol and triglycerides.',
+        deficiency: 'Fatigue, rough sun-sensitive skin rash, red tongue, digestive upset, and cognitive apathy (severe: pellagra).',
+        foods: 'Chicken breast, tuna, turkey, salmon, peanuts, brown rice, and mushrooms.',
+        variants: [
+          { name: 'Niacin (Nicotinic Acid)', detail: 'Binds GPR109A receptors to dilate blood vessels (causing a harmless warm skin flush) and favorably lowers LDL/triglycerides while raising HDL.' },
+          { name: 'Niacinamide (Nicotinamide)', detail: 'Flush-free form; directly boosts cellular NAD+ for energy, DNA repair, and skin barrier health without affecting blood cholesterol.' }
+        ],
+        rdaText: '14–16 mg',
+        ulText: '35 mg (Flushing; >1,000 mg liver strain)',
+        doseUnit: 'mg',
+        standardDose: 20,
+        ulNumeric: 35,
+        riskLevel: 'Low-Moderate',
+        mixingNotes: 'High-dose nicotinic acid causes harmless skin flushing; Niacinamide avoids flushing.'
+      },
+      {
+        id: 'vit-b5',
+        name: 'Vitamin B5 (Pantothenic Acid)',
+        shortName: 'Vit B5',
+        category: 'Energy',
+        functions: 'Mandatory building block of Coenzyme A (CoA) and acyl carrier protein for fatty acid oxidation, Krebs cycle entry, and steroid hormone synthesis.',
+        effects: 'Supports steady metabolic energy from fats and carbs, adrenal stress resilience, acetylcholine synthesis, and skin wound healing.',
+        deficiency: 'Rare; causes burning feet sensation, fatigue, insomnia, irritability, and digestive cramps.',
+        foods: 'Shiitake mushrooms, avocado, chicken, beef, eggs, sunflower seeds, and sweet potatoes.',
+        rdaText: '5 mg',
+        ulText: 'No established UL (Mild GI upset >10g)',
+        doseUnit: 'mg',
+        standardDose: 50,
+        ulNumeric: 1000,
+        riskLevel: 'Low',
+        mixingNotes: 'Stacks safely with all B vitamins, Vitamin C, and CoQ10.'
+      },
+      {
+        id: 'vit-b6',
+        name: 'Vitamin B6 (Pyridoxine / P-5-P)',
+        shortName: 'Vit B6',
+        category: 'Brain & Sleep',
+        functions: 'Coenzyme (Pyridoxal 5’-Phosphate) for 100+ enzymes governing amino acid transamination, glycogen breakdown, and heme synthesis.',
+        effects: 'Synthesizes serotonin, dopamine, GABA, and melatonin for mood/sleep balance, reduces homocysteine, and supports immune lymphocytes.',
+        deficiency: 'Mood changes/irritability, brain fog, cracked lips, microcytic anemia, weakened immunity, and peripheral neuropathy.',
+        foods: 'Chickpeas, tuna, salmon, chicken breast, potatoes, bananas, and pistachios.',
+        variants: [
+          { name: 'P-5-P (Pyridoxal 5’-Phosphate)', detail: 'Pre-activated coenzyme form ready for immediate neurotransmitter synthesis without liver conversion.' },
+          { name: 'Pyridoxine HCl', detail: 'Standard supplemental form; effective at low doses, though excessive chronic intake (>100 mg/day) carries higher sensory nerve irritation risk.' }
+        ],
+        rdaText: '1.3–1.7 mg',
+        ulText: '100 mg (Long-term excess causes nerve tingling)',
+        doseUnit: 'mg',
+        standardDose: 10,
+        ulNumeric: 100,
+        riskLevel: 'Low-Moderate',
+        mixingNotes: 'Pairs great with Magnesium to enhance cellular uptake. Avoid stacking multiple high-dose B6 products.'
+      },
+      {
+        id: 'vit-b7',
+        name: 'Vitamin B7 (Biotin)',
+        shortName: 'Biotin',
+        category: 'Bone & Skin',
+        functions: 'Coenzyme for carboxylase enzymes involved in gluconeogenesis, fatty acid synthesis, and leucine amino acid catabolism.',
+        effects: 'Strengthens brittle fingernails, supports healthy hair follicle keratin infrastructure, and maintains skin barrier integrity.',
+        deficiency: 'Thinning hair, brittle splitting nails, scaly red rash around eyes/nose/mouth, and lethargy.',
+        foods: 'Cooked egg yolks, beef liver, salmon, almonds, sunflower seeds, and sweet potatoes.',
+        rdaText: '30 mcg',
+        ulText: 'No established UL',
+        doseUnit: 'mcg',
+        standardDose: 2500,
+        ulNumeric: 10000,
+        riskLevel: 'Low',
+        mixingNotes: 'Safe with supplements, but high doses can skew lab blood tests (thyroid/troponin); pause 48h before labs.'
+      },
+      {
+        id: 'vit-b9',
+        name: 'Vitamin B9 (Folate / Methylfolate)',
+        shortName: 'Folate',
+        category: 'Heart & Blood',
+        functions: 'Transfers one-carbon methyl groups required for DNA/RNA nucleotide synthesis, SAMe methylation, and remethylating homocysteine to methionine.',
+        effects: 'Supports healthy red blood cell maturation, cardiovascular homocysteine balance, neurotransmitter production, and fetal neural tube development.',
+        deficiency: 'Megaloblastic anemia, pale skin, shortness of breath, fatigue, mouth sores, and elevated blood homocysteine.',
+        foods: 'Dark leafy greens (spinach, romaine), lentils, asparagus, avocado, black-eyed peas, and beef liver.',
+        variants: [
+          { name: 'L-Methylfolate (5-MTHF)', detail: 'Biologically active circulating form; bypasses the MTHFR enzyme polymorphism for immediate cellular methylation.' },
+          { name: 'Folic Acid', detail: 'Synthetic oxidized form used in fortified foods; requires multi-step liver DHFR conversion before becoming active.' }
+        ],
+        rdaText: '400 mcg DFE',
+        ulText: '1,000 mcg (Synthetic folic acid can mask B12 deficiency)',
+        doseUnit: 'mcg',
+        standardDose: 400,
+        ulNumeric: 1000,
+        riskLevel: 'Low',
+        mixingNotes: 'Always pair with Vitamin B12 so neither masks a deficiency in the other.'
+      },
+      {
+        id: 'vit-b12',
+        name: 'Vitamin B12 (Cobalamin)',
+        shortName: 'Vit B12',
+        category: 'Energy',
+        functions: 'Essential cofactor for methionine synthase and methylmalonyl-CoA mutase, maintaining myelin nerve sheaths and DNA synthesis.',
+        effects: 'Prevents megaloblastic fatigue, sharpens memory and nerve conduction speed, and supports red blood cell oxygen capacity.',
+        deficiency: 'Extreme fatigue, numbness/tingling in hands and feet, memory fog, balance trouble, smooth red tongue, and low mood.',
+        foods: 'Clams, beef liver, salmon, tuna, beef, eggs, dairy, and fortified nutritional yeast.',
+        variants: [
+          { name: 'Methylcobalamin', detail: 'Bioactive coenzyme form directly active in the nervous system and homocysteine methylation cycle.' },
+          { name: 'Cyanocobalamin', detail: 'Highly shelf-stable synthetic form; converted by the body into methylcobalamin and adenosylcobalamin.' }
+        ],
+        rdaText: '2.4 mcg',
+        ulText: 'No established UL (Water-soluble, very safe)',
+        doseUnit: 'mcg',
+        standardDose: 500,
+        ulNumeric: 5000,
+        riskLevel: 'Low',
+        mixingNotes: 'Safe to combine with Vit D, Vit C, and B-complex. Very high Vitamin C taken simultaneously may slightly reduce B12 uptake.'
+      },
+      {
+        id: 'vit-d3',
+        name: 'Vitamin D3 (Cholecalciferol)',
+        shortName: 'Vit D3',
+        category: 'Bone & Skin',
+        functions: 'Secosteroid pro-hormone converted into calcitriol; binds Vitamin D Receptors (VDR) to regulate intestinal calcium/phosphorus absorption and gene transcription.',
+        effects: 'Builds bone mineral density, modulates innate and adaptive immune defenses, supports muscle strength, and stabilizes mood.',
+        deficiency: 'Bone aches, frequent respiratory infections, muscle weakness, low mood/winter fatigue, and impaired fracture healing.',
+        foods: 'Wild salmon, mackerel, sardines, cod liver oil, egg yolks, and UV-exposed mushrooms (D2).',
+        rdaText: '600–2,000 IU',
+        ulText: '4,000 IU (Excess causes hypercalcemia)',
+        doseUnit: 'IU',
+        standardDose: 2000,
+        ulNumeric: 4000,
+        riskLevel: 'Low-Moderate',
+        mixingNotes: 'Take with a fat-containing meal. Best stacked with Vitamin K2 and Magnesium for optimal calcium routing.'
+      },
+      {
+        id: 'vit-k2',
+        name: 'Vitamin K2 (Menaquinone MK-7 / MK-4)',
+        shortName: 'Vit K2',
+        category: 'Bone & Skin',
+        functions: 'Carboxylates osteocalcin (binding calcium into bone matrix) and Matrix Gla Protein (inhibiting soft-tissue/arterial calcification).',
+        effects: 'Directs dietary and Vitamin D3-absorbed calcium into bones and teeth while keeping blood vessels elastic and clear.',
+        deficiency: 'Easy bruising, reduced bone mineral density, increased fracture risk, and higher arterial stiffness over time.',
+        foods: 'Natto (fermented soybeans), aged Gouda/Brie cheese, pasture-raised egg yolks, goose liver, and grass-fed butter.',
+        variants: [
+          { name: 'MK-7 (Menaquinone-7)', detail: 'Derived from fermented natto; has a ~72-hour half-life in blood, making it ideal for steady once-daily dosing.' },
+          { name: 'MK-4 (Menaquinone-4)', detail: 'Short half-life (~1–2 hours) with rapid tissue uptake; typically requires higher or divided daily doses.' }
+        ],
+        rdaText: '90–120 mcg',
+        ulText: 'No established UL',
+        doseUnit: 'mcg',
+        standardDose: 100,
+        ulNumeric: 1000,
+        riskLevel: 'Low-Moderate',
+        mixingNotes: 'Synergistic partner with Vitamin D3. Caution if taking prescription blood thinners (warfarin).'
+      },
+      {
+        id: 'vit-a',
+        name: 'Vitamin A (Retinol / Beta-Carotene)',
+        shortName: 'Vit A',
+        category: 'Immunity',
+        functions: 'Forms rhodopsin pigment in retinal rod cells and regulates epithelial cell differentiation and gene expression via retinoic acid receptors.',
+        effects: 'Preserves sharp night vision, strengthens mucosal immune barriers in lungs and gut, and promotes healthy skin cell turnover.',
+        deficiency: 'Night blindness (poor dark adaptation), dry eyes, rough bumpy skin (hyperkeratosis), and frequent mucosal infections.',
+        foods: 'Beef liver, eggs, dairy (Retinol); sweet potatoes, carrots, pumpkin, kale, and cantaloupe (Beta-Carotene).',
+        variants: [
+          { name: 'Preformed Retinol / Retinyl Palmitate', detail: 'Immediately active animal-derived form stored in the liver; high doses above 3,000 mcg/day risk toxicity.' },
+          { name: 'Beta-Carotene (Provitamin A)', detail: 'Plant carotenoid converted to active Vitamin A only as needed by the body, eliminating retinol overdose risk.' }
+        ],
+        rdaText: '700–900 mcg RAE',
+        ulText: '3,000 mcg preformed Retinol (Liver toxicity)',
+        doseUnit: 'mcg',
+        standardDose: 900,
+        ulNumeric: 3000,
+        riskLevel: 'Low-Moderate',
+        mixingNotes: 'Fat-soluble: monitor total intake across multivitamins and cod liver oil to avoid exceeding 3,000 mcg.'
+      },
+      {
+        id: 'vit-e',
+        name: 'Vitamin E (Alpha-Tocopherol)',
+        shortName: 'Vit E',
+        category: 'Immunity',
+        functions: 'Chain-breaking lipid-soluble antioxidant embedded in cell membranes to halt polyunsaturated fatty acid peroxidation.',
+        effects: 'Protects red blood cells, skin lipids, and LDL particles from oxidative damage and supports T-cell immune signaling.',
+        deficiency: 'Rare; causes peripheral nerve numbness, muscle weakness, impaired coordination (ataxia), and vision changes.',
+        foods: 'Sunflower seeds, almonds, hazelnuts, wheat germ oil, spinach, and avocado.',
+        rdaText: '15 mg',
+        ulText: '1,000 mg (Increased bleeding risk at mega-doses)',
+        doseUnit: 'mg',
+        standardDose: 30,
+        ulNumeric: 1000,
+        riskLevel: 'Low-Moderate',
+        mixingNotes: 'High doses can have additive blood-thinning effects if combined with high-dose Omega-3 or Garlic.'
+      },
+      {
+        id: 'magnesium',
+        name: 'Magnesium (Glycinate / Citrate / Oxide)',
+        shortName: 'Magnesium',
+        category: 'Brain & Sleep',
+        functions: 'Obligate cofactor for 300+ enzymes including all ATP-utilizing reactions, NMDA receptor gating, and Vitamin D hydroxylation.',
+        effects: 'Relaxes skeletal and smooth muscle tension, deepens restorative sleep, calms nervous system excitability, and supports heart rhythm.',
+        deficiency: 'Muscle twitches/cramps, restless sleep, anxiety/irritability, tension headaches, fatigue, and heart palpitations.',
+        foods: 'Pumpkin seeds, spinach, Swiss chard, black beans, almonds, dark chocolate (85%), and avocado.',
+        variants: [
+          { name: 'Magnesium Glycinate', detail: 'Bound to calming glycine amino acid; highest GI tolerance (no laxative effect), ideal for sleep, stress, and recovery.' },
+          { name: 'Magnesium Citrate', detail: 'Bound to citric acid; well-absorbed and draws water into the colon, making it helpful for mild constipation.' },
+          { name: 'Magnesium Oxide', detail: 'High elemental magnesium by weight but low bioavailability (~4%); mainly used as an antacid or osmotic laxative.' }
+        ],
+        rdaText: '310–420 mg',
+        ulText: '350 mg supplemental (Loose stools at high doses)',
+        doseUnit: 'mg',
+        standardDose: 200,
+        ulNumeric: 350,
+        riskLevel: 'Low',
+        mixingNotes: 'Synergizes with Vitamin D3, B6, and Zinc. Space 2 hours from high-dose Calcium or Iron for peak absorption.'
+      },
+      {
+        id: 'calcium',
+        name: 'Calcium (Citrate / Carbonate)',
+        shortName: 'Calcium',
+        category: 'Bone & Skin',
+        functions: 'Forms hydroxyapatite mineral crystals in bones/teeth and acts as the universal intracellular trigger for muscle contraction and neurotransmitter release.',
+        effects: 'Maintains lifelong skeletal strength, prevents osteopenia/osteoporosis, and enables smooth muscle and nerve firing.',
+        deficiency: 'Muscle spasms/cramps, tingling fingers, brittle nails, dental issues, and long-term bone density loss.',
+        foods: 'Greek yogurt, milk, cheese, canned sardines/salmon with bones, tofu (calcium-set), bok choy, and kale.',
+        variants: [
+          { name: 'Calcium Citrate', detail: 'Acid-independent absorption—can be taken with or without food; preferred for older adults or those with low stomach acid.' },
+          { name: 'Calcium Carbonate', detail: 'Contains 40% elemental calcium (most concentrated) but requires stomach acid—must be taken with meals.' }
+        ],
+        rdaText: '1,000–1,200 mg',
+        ulText: '2,500 mg (Kidney stones / vascular calcification)',
+        doseUnit: 'mg',
+        standardDose: 500,
+        ulNumeric: 2500,
+        riskLevel: 'Moderate',
+        mixingNotes: 'Competes directly with Iron, Zinc, and Magnesium. Space at least 2 hours apart from Iron.'
+      },
+      {
+        id: 'potassium',
+        name: 'Potassium',
+        shortName: 'Potassium',
+        category: 'Muscle',
+        functions: 'Primary intracellular cation powering the Na+/K+-ATPase pump that maintains resting cell membrane voltage and fluid balance.',
+        effects: 'Counterbalances sodium to support healthy blood pressure, prevents exercise muscle cramps, and sustains nerve/heart conductivity.',
+        deficiency: 'Muscle weakness, painful cramps, fatigue, constipation, and irregular heart rhythms (hypokalemia).',
+        foods: 'Baked potatoes with skin, avocados, bananas, coconut water, white beans, spinach, and salmon.',
+        rdaText: '2,600–3,400 mg (diet+supp)',
+        ulText: '99 mg per OTC pill (High bolus irritates stomach)',
+        doseUnit: 'mg',
+        standardDose: 99,
+        ulNumeric: 1000,
+        riskLevel: 'Low-Moderate',
+        mixingNotes: 'Balances Sodium intake. Avoid high supplemental doses if on ACE inhibitors or kidney medications.'
+      },
+      {
+        id: 'sodium',
+        name: 'Sodium (Electrolyte)',
+        shortName: 'Sodium',
+        category: 'Muscle',
+        functions: 'Primary extracellular electrolyte regulating plasma volume, osmotic water retention, glucose co-transport, and action potential firing.',
+        effects: 'Prevents dehydration and hyponatremia during heavy sweating, maintains blood pressure, and improves workout muscle pumps.',
+        deficiency: 'Dizziness/lightheadedness, headache, nausea, muscle cramps, brain fog, and premature exercise fatigue.',
+        foods: 'Sea salt, table salt, salted broth, pickles, olives, cottage cheese, and fermented vegetables.',
+        rdaText: '1,500–2,300 mg',
+        ulText: '2,300 mg general (Higher if heavy sweating)',
+        doseUnit: 'mg',
+        standardDose: 500,
+        ulNumeric: 2300,
+        riskLevel: 'Low',
+        mixingNotes: 'Works alongside Potassium and Magnesium in hydration stacks.'
+      },
+      {
+        id: 'zinc',
+        name: 'Zinc (Picolinate / Bisglycinate / Gluconate)',
+        shortName: 'Zinc',
+        category: 'Immunity',
+        functions: 'Structural and catalytic cofactor for 300+ enzymes and zinc-finger transcription factors governing DNA repair, cell division, and hormone signaling.',
+        effects: 'Accelerates immune response and skin/wound healing, preserves taste and smell acuity, and supports healthy testosterone levels.',
+        deficiency: 'Frequent colds, slow-healing cuts, loss of taste/smell, white spots on nails, acne/skin rashes, and hair shedding.',
+        foods: 'Oysters (highest), grass-fed beef, crab, pumpkin seeds, hemp seeds, lentils, and cashews.',
+        variants: [
+          { name: 'Zinc Picolinate / Bisglycinate', detail: 'Chelated to organic acids/amino acids for superior intestinal absorption and minimal stomach nausea.' },
+          { name: 'Zinc Gluconate / Acetate', detail: 'Commonly used in cold lozenges to locally inhibit viral replication in the throat.' }
+        ],
+        rdaText: '8–11 mg',
+        ulText: '40 mg (Nausea & Copper depletion)',
+        doseUnit: 'mg',
+        standardDose: 15,
+        ulNumeric: 40,
+        riskLevel: 'Moderate',
+        mixingNotes: 'Take with food to avoid nausea. Long-term doses >25 mg deplete Copper; space 2h from Iron and Calcium.'
+      },
+      {
+        id: 'iron',
+        name: 'Iron (Ferrous Bisglycinate / Sulfate)',
+        shortName: 'Iron',
+        category: 'Heart & Blood',
+        functions: 'Central atom in hemoglobin (oxygen transport in blood), myoglobin (muscle oxygen storage), and mitochondrial cytochrome enzymes.',
+        effects: 'Eliminates iron-deficiency fatigue, boosts VO2 max aerobic endurance, sharpens cognitive focus, and prevents cold hands/feet.',
+        deficiency: 'Exhaustion, pale inner eyelids/skin, shortness of breath on stairs, dizziness, brittle spoon-shaped nails, and restless legs.',
+        foods: 'Beef liver, red meat, clams, oysters, lentils, spinach, pumpkin seeds, and quinoa.',
+        variants: [
+          { name: 'Ferrous Bisglycinate (Chelated)', detail: 'Gentle amino-acid chelate with high bioavailability and dramatically less constipation or stomach upset.' },
+          { name: 'Ferrous Sulfate', detail: 'Inexpensive standard salt with high elemental iron, but frequently causes nausea or dark stools/constipation.' }
+        ],
+        rdaText: '8 mg (Men) / 18 mg (Women)',
+        ulText: '45 mg (GI distress & oxidative organ stress)',
+        doseUnit: 'mg',
+        standardDose: 18,
+        ulNumeric: 45,
+        riskLevel: 'Moderate',
+        mixingNotes: 'Pair with Vitamin C to triple absorption. Keep 2 hours away from Calcium, Zinc, Coffee/Tea, and Fiber.'
+      },
+      {
+        id: 'selenium',
+        name: 'Selenium',
+        shortName: 'Selenium',
+        category: 'Immunity',
+        functions: 'Incorporated as selenocysteine into 25 selenoproteins, including glutathione peroxidase (antioxidant) and iodothyronine deiodinase (thyroid activation).',
+        effects: 'Converts inactive thyroid hormone T4 into active metabolic T3, protects cells from oxidative stress, and supports viral immunity.',
+        deficiency: 'Sluggish thyroid symptoms (fatigue, weight gain), weakened immune defense, muscle weakness, and hair/nail fragility.',
+        foods: 'Brazil nuts (1–2 nuts/day), yellowfin tuna, sardines, shrimp, eggs, and sunflower seeds.',
+        rdaText: '55 mcg',
+        ulText: '400 mcg (Selenosis: brittle nails/hair)',
+        doseUnit: 'mcg',
+        standardDose: 100,
+        ulNumeric: 400,
+        riskLevel: 'Low-Moderate',
+        mixingNotes: 'Synergizes with Iodine and Vitamin E. Watch total intake if eating Brazil nuts.'
+      },
+      {
+        id: 'copper',
+        name: 'Copper',
+        shortName: 'Copper',
+        category: 'Heart & Blood',
+        functions: 'Cofactor for ceruloplasmin (iron mobilization), lysyl oxidase (collagen/elastin cross-linking), cytochrome c oxidase, and superoxide dismutase.',
+        effects: 'Enables proper iron utilization into red blood cells, strengthens blood vessels and joints, and supports melanin pigmentation.',
+        deficiency: 'Anemia unresponsive to iron alone, low white blood cell count, fatigue, premature graying, and connective tissue weakness.',
+        foods: 'Beef liver, oysters, dark chocolate, shiitake mushrooms, cashews, sunflower seeds, and lobster.',
+        rdaText: '900 mcg (0.9 mg)',
+        ulText: '10,000 mcg (10 mg)',
+        doseUnit: 'mg',
+        standardDose: 1,
+        ulNumeric: 10,
+        riskLevel: 'Moderate',
+        mixingNotes: 'Often paired with Zinc (15:1 Zinc-to-Copper ratio), but take at different meals for best absorption.'
+      },
+      {
+        id: 'iodine',
+        name: 'Iodine',
+        shortName: 'Iodine',
+        category: 'Energy',
+        functions: 'Mandatory structural element incorporated into thyroid hormones thyroxine (T4) and triiodothyronine (T3).',
+        effects: 'Governs basal metabolic rate, body temperature regulation, mitochondrial biogenesis, and cognitive clarity.',
+        deficiency: 'Hypothyroidism symptoms: persistent fatigue, cold intolerance, dry skin, brain fog, unexplained weight gain, and thyroid enlargement.',
+        foods: 'Seaweed (kelp, nori, wakame), cod, shrimp, iodized salt, Greek yogurt, and eggs.',
+        rdaText: '150 mcg',
+        ulText: '1,100 mcg (Thyroid dysfunction)',
+        doseUnit: 'mcg',
+        standardDose: 150,
+        ulNumeric: 1100,
+        riskLevel: 'Low-Moderate',
+        mixingNotes: 'Works best alongside Selenium to protect the thyroid gland.'
+      },
+      {
+        id: 'chromium',
+        name: 'Chromium (Picolinate)',
+        shortName: 'Chromium',
+        category: 'Energy',
+        functions: 'Binds chromodulin oligopeptide to amplify insulin receptor tyrosine kinase signaling sensitivity.',
+        effects: 'Improves cellular glucose uptake, smooths post-meal blood sugar spikes, and helps curb carbohydrate/sugar cravings.',
+        deficiency: 'Impaired glucose tolerance, post-meal energy crashes, heightened sugar cravings, and elevated fasting blood glucose.',
+        foods: 'Broccoli, grape juice, whole grains, green beans, brewer’s yeast, and beef.',
+        rdaText: '25–35 mcg',
+        ulText: 'No established UL (Safe up to 1,000 mcg)',
+        doseUnit: 'mcg',
+        standardDose: 200,
+        ulNumeric: 1000,
+        riskLevel: 'Low',
+        mixingNotes: 'Vitamin C can enhance Chromium uptake; monitor blood sugar if on glucose medications.'
+      },
+      {
+        id: 'manganese',
+        name: 'Manganese',
+        shortName: 'Manganese',
+        category: 'Bone & Skin',
+        functions: 'Activates glycosyltransferases for cartilage proteoglycan synthesis and serves as the core of mitochondrial superoxide dismutase (MnSOD).',
+        effects: 'Supports joint cartilage resilience, bone mineralization, collagen wound repair, and mitochondrial antioxidant defense.',
+        deficiency: 'Rare; impaired bone growth, joint discomfort, slow wound healing, and altered carbohydrate/lipid metabolism.',
+        foods: 'Mussels, hazelnuts, pecans, brown rice, chickpeas, pineapple, and spinach.',
+        rdaText: '1.8–2.3 mg',
+        ulText: '11 mg (Neurotoxicity at chronic high excess)',
+        doseUnit: 'mg',
+        standardDose: 2,
+        ulNumeric: 11,
+        riskLevel: 'Low',
+        mixingNotes: 'Competes slightly with Iron for transport; safe in standard trace mineral doses.'
+      },
+      {
+        id: 'boron',
+        name: 'Boron',
+        shortName: 'Boron',
+        category: 'Bone & Skin',
+        functions: 'Inhibits catabolic enzymes that degrade Vitamin D3 and steroid hormones, while reducing inflammatory cytokines (hs-CRP, TNF-alpha).',
+        effects: 'Extends Vitamin D half-life, increases free testosterone/estrogen balance, strengthens bone density, and eases joint stiffness.',
+        deficiency: 'Reduced Vitamin D activation, stiffer joints, lower bone mineral retention, and sluggish cognitive alertness.',
+        foods: 'Prunes, raisins, avocados, almonds, hazelnuts, apples, and red kidney beans.',
+        rdaText: '1–3 mg (Suggested)',
+        ulText: '20 mg',
+        doseUnit: 'mg',
+        standardDose: 3,
+        ulNumeric: 20,
+        riskLevel: 'Low',
+        mixingNotes: 'Synergizes nicely with Vitamin D3, Calcium, and Magnesium.'
+      },
+      {
+        id: 'omega-3',
+        name: 'Omega-3 Fish Oil (EPA & DHA)',
+        shortName: 'Omega-3',
+        category: 'Immunity',
+        functions: 'Incorporates into phospholipid cell membranes and converts into specialized pro-resolving mediators (resolvins/protectins) that turn off inflammation.',
+        effects: 'Lowers blood triglycerides, supports brain synaptic plasticity, sharpens visual acuity, and reduces joint and vascular inflammation.',
+        deficiency: 'Dry flaky skin, brittle hair, dry eyes, joint stiffness, brain fog, and elevated inflammatory markers.',
+        foods: 'Wild salmon, mackerel, sardines, herring, anchovies, and algae oil (vegan DHA/EPA).',
+        variants: [
+          { name: 'EPA (Eicosapentaenoic Acid — 20-Carbon)', detail: 'Primary anti-inflammatory and cardiovascular fatty acid; produces anti-inflammatory eicosanoids, lowers triglycerides, and supports positive mood.' },
+          { name: 'DHA (Docosahexaenoic Acid — 22-Carbon)', detail: 'Primary structural fatty acid making up ~40% of brain neuronal PUFAs and ~60% of retinal photoreceptors; critical for memory, cognition, and vision.' }
+        ],
+        rdaText: '500–1,000 mg EPA+DHA',
+        ulText: '5,000 mg EPA+DHA (Mild blood thinning)',
+        doseUnit: 'mg',
+        standardDose: 1000,
+        ulNumeric: 5000,
+        riskLevel: 'Low-Moderate',
+        mixingNotes: 'Take with meals to boost absorption and prevent fish burps. Additive mild blood thinning with Vitamin E or Garlic.'
+      },
+      {
+        id: 'coq10',
+        name: 'Coenzyme Q10 (CoQ10 / Ubiquinol)',
+        shortName: 'CoQ10',
+        category: 'Energy',
+        functions: 'Lipid-soluble electron carrier shuttling electrons between Complexes I, II, and III inside the mitochondrial inner membrane to make ATP.',
+        effects: 'Boosts cardiac muscle energy efficiency, reduces statin-induced muscle fatigue, and protects LDL cholesterol from oxidation.',
+        deficiency: 'Physical fatigue, exercise intolerance, muscle aches (especially on statin drugs), and reduced cellular stamina.',
+        foods: 'Beef heart/liver, sardines, mackerel, pork, spinach, and broccoli.',
+        variants: [
+          { name: 'Ubiquinol (Reduced Active Form)', detail: 'Pre-converted antioxidant form with up to 2x higher bioavailability; preferred for adults over 40 or those taking statins.' },
+          { name: 'Ubiquinone (Oxidized Form)', detail: 'Standard crystalline form converted into ubiquinol inside the body; effective when taken with a fat-containing meal.' }
+        ],
+        rdaText: '100–200 mg',
+        ulText: '1,200 mg (Well tolerated; rare mild GI upset)',
+        doseUnit: 'mg',
+        standardDose: 100,
+        ulNumeric: 1200,
+        riskLevel: 'Low-Moderate',
+        mixingNotes: 'Fat-soluble: take with food or Omega-3 for superior absorption.'
+      },
+      {
+        id: 'evening-primrose',
+        name: 'Evening Primrose Oil (GLA)',
+        shortName: 'Primrose Oil',
+        category: 'Bone & Skin',
+        functions: 'Supplies Gamma-Linolenic Acid (GLA), an omega-6 fatty acid converted directly into anti-inflammatory prostaglandin E1 (PGE1).',
+        effects: 'Improves skin moisture barrier smoothness, reduces skin dryness/redness, and eases cyclical breast tenderness and PMS discomfort.',
+        deficiency: 'Dry, rough, or itchy skin, brittle nails, and heightened premenstrual sensitivity.',
+        foods: 'Evening primrose seeds, borage seed oil, black currant seed oil, and hemp seeds.',
+        rdaText: '500–1,000 mg',
+        ulText: '3,000 mg (Mild digestive upset)',
+        doseUnit: 'mg',
+        standardDose: 500,
+        ulNumeric: 3000,
+        riskLevel: 'Low',
+        mixingNotes: 'Pairs well with Omega-3 fish oil to balance fatty acid ratios.'
+      },
+      {
+        id: 'protein-powder',
+        name: 'Whey / Plant Protein Powder',
+        shortName: 'Protein',
+        category: 'Muscle',
+        functions: 'Delivers all 9 essential amino acids (including high Leucine) to activate mTORC1 muscle protein synthesis and supply nitrogen balance.',
+        effects: 'Accelerates post-workout muscle repair and hypertrophy, preserves lean mass during fat loss, and increases fullness hormones.',
+        deficiency: 'Slow workout recovery, loss of muscle mass/strength, brittle hair/nails, and persistent hunger.',
+        foods: 'Chicken breast, eggs, Greek yogurt, wild fish, lean beef, tofu, tempeh, and lentils.',
+        variants: [
+          { name: 'Whey Isolate / Concentrate', detail: 'Fast-digesting dairy protein rich in leucine and cysteine; highest biological value for rapid post-training recovery.' },
+          { name: 'Pea & Rice Plant Blend', detail: 'Dairy-free vegan complete amino acid profile combining lysine-rich pea protein with methionine-rich rice protein.' }
+        ],
+        rdaText: '20–40 g per serving',
+        ulText: '200 g supplemental (Digestive bloating)',
+        doseUnit: 'g',
+        standardDose: 25,
+        ulNumeric: 200,
+        riskLevel: 'Low',
+        mixingNotes: 'Mixes seamlessly with Creatine, L-Glutamine, and Carbohydrates.'
+      },
+      {
+        id: 'creatine',
+        name: 'Creatine Monohydrate',
+        shortName: 'Creatine',
+        category: 'Muscle',
+        functions: 'Increases intramuscular and brain phosphocreatine stores to rapidly donate phosphate groups to ADP, regenerating ATP during peak demand.',
+        effects: 'Increases high-intensity strength, power output, muscle cell hydration/volume, and short-term memory under sleep deprivation.',
+        deficiency: 'Lower anaerobic sprint/lifting capacity and reduced cellular phosphocreatine reserves (especially in vegetarians/vegans).',
+        foods: 'Red meat (beef/lamb), pork, herring, salmon, and tuna (approx. 2–5 g per kg of raw meat).',
+        rdaText: '3–5 g daily',
+        ulText: '20 g (Short loading phase; excess causes GI water pull)',
+        doseUnit: 'g',
+        standardDose: 5,
+        ulNumeric: 20,
+        riskLevel: 'Low',
+        mixingNotes: 'One of the safest, most researched supplements. Stay well hydrated.'
+      },
+      {
+        id: 'l-theanine',
+        name: 'L-Theanine',
+        shortName: 'L-Theanine',
+        category: 'Brain & Sleep',
+        functions: 'Crosses the blood-brain barrier to antagonize excitatory glutamate receptors, boost GABA/dopamine, and increase alpha-wave (8–12 Hz) brain activity.',
+        effects: 'Induces calm, alert mental focus without drowsiness, smooths out caffeine jitters, and eases acute stress tension.',
+        deficiency: 'Not an essential nutrient; absence simply means missing its natural calming amino acid modulation.',
+        foods: 'Matcha green tea, sencha green tea, gyokuro tea, and black tea leaves.',
+        rdaText: '100–200 mg',
+        ulText: '1,200 mg',
+        doseUnit: 'mg',
+        standardDose: 200,
+        ulNumeric: 1200,
+        riskLevel: 'Low',
+        mixingNotes: 'Classic nootropic synergy: pair 200 mg L-Theanine with 100 mg Caffeine for smooth focus.'
+      },
+      {
+        id: 'collagen',
+        name: 'Collagen Peptides',
+        shortName: 'Collagen',
+        category: 'Bone & Skin',
+        functions: 'Provides bioactive di/tri-peptides (proline-hydroxyproline) that stimulate dermal fibroblasts and chondrocytes to synthesize extracellular matrix.',
+        effects: 'Improves skin elasticity and hydration, reduces fine wrinkles, strengthens tendons/ligaments, and eases activity-related joint pain.',
+        deficiency: 'Declining natural collagen after age 25 leads to skin laxity, slower tendon recovery, and stiffer joints.',
+        foods: 'Bone broth, slow-cooked beef chuck/oxtail, chicken skin/cartilage, and fish skin.',
+        rdaText: '10–15 g',
+        ulText: '40 g',
+        doseUnit: 'g',
+        standardDose: 10,
+        ulNumeric: 40,
+        riskLevel: 'Low',
+        mixingNotes: 'Pair with Vitamin C (50+ mg), which is required to cross-link new collagen fibers.'
+      },
+      {
+        id: 'bcaas',
+        name: 'BCAAs (Leucine, Isoleucine, Valine)',
+        shortName: 'BCAAs',
+        category: 'Muscle',
+        functions: 'Essential branched-chain amino acids metabolized directly in skeletal muscle; Leucine acts as the primary molecular switch for mTORC1.',
+        effects: 'Reduces central exercise fatigue, limits muscle protein breakdown during fasted training, and decreases post-workout soreness.',
+        deficiency: 'Impaired muscle recovery and protein synthesis if total daily dietary protein is insufficient.',
+        foods: 'Whey dairy, chicken breast, beef, eggs, tuna, soybeans, and pumpkin seeds.',
+        rdaText: '5–10 g',
+        ulText: '35 g',
+        doseUnit: 'g',
+        standardDose: 5,
+        ulNumeric: 35,
+        riskLevel: 'Low',
+        mixingNotes: 'Safe with electrolytes and pre-workouts; redundant if already taking full-spectrum Whey Protein.'
+      },
+      {
+        id: 'l-glutamine',
+        name: 'L-Glutamine',
+        shortName: 'Glutamine',
+        category: 'Gut Health',
+        functions: 'Most abundant free amino acid in blood; serves as the primary metabolic fuel for fast-dividing intestinal enterocytes and immune lymphocytes.',
+        effects: 'Maintains tight-junction gut barrier integrity ("leaky gut" support) and supports immune recovery after intense endurance stress.',
+        deficiency: 'Increased intestinal permeability and suppressed immune resilience during severe physical trauma or overtraining.',
+        foods: 'Beef, chicken, fish, eggs, dairy cottage cheese, cabbage, and bone broth.',
+        rdaText: '5 g',
+        ulText: '30 g',
+        doseUnit: 'g',
+        standardDose: 5,
+        ulNumeric: 30,
+        riskLevel: 'Low',
+        mixingNotes: 'Stacks safely with Probiotics, Collagen, and Zinc Carnosine for gut lining protocols.'
+      },
+      {
+        id: 'beta-alanine',
+        name: 'Beta-Alanine',
+        shortName: 'Beta-Alanine',
+        category: 'Muscle',
+        functions: 'Rate-limiting precursor that combines with L-histidine to synthesize intramuscular carnosine, an intracellular hydrogen ion (H+) pH buffer.',
+        effects: 'Delays neuromuscular acid burn during high-intensity efforts lasting 1 to 4 minutes (sprinting, HIIT, high-rep sets).',
+        deficiency: 'Lower muscle carnosine buffering capacity (especially in plant-based athletes).',
+        foods: 'Chicken breast, turkey breast, beef, pork, and yellowtail/tuna fish.',
+        rdaText: '3.2–6.4 g',
+        ulText: '10 g (Harmless skin tingling / paresthesia)',
+        doseUnit: 'g',
+        standardDose: 3.2,
+        ulNumeric: 10,
+        riskLevel: 'Low',
+        mixingNotes: 'Causes temporary harmless skin tingling; split doses if uncomfortable. Pairs well with Creatine.'
+      },
+      {
+        id: 'l-citrulline',
+        name: 'L-Citrulline / Citrulline Malate',
+        shortName: 'Citrulline',
+        category: 'Muscle',
+        functions: 'Bypasses liver breakdown to convert into L-Arginine in the kidneys, boosting endothelial Nitric Oxide Synthase (eNOS) and urea cycle ammonia clearance.',
+        effects: 'Dilates blood vessels for stronger muscle pumps, improves oxygen/nutrient delivery, enhances endurance, and reduces post-exercise soreness.',
+        deficiency: 'Not an essential dietary nutrient; supplementation elevates plasma arginine more effectively than oral L-arginine.',
+        foods: 'Watermelon rind and flesh, cucumber, cantaloupe, and bitter melon.',
+        rdaText: '3–6 g (L-Citrulline)',
+        ulText: '15 g (Mild GI upset)',
+        doseUnit: 'g',
+        standardDose: 4,
+        ulNumeric: 15,
+        riskLevel: 'Low-Moderate',
+        mixingNotes: 'Caution if combined with prescription blood pressure or ED medications (additive vasodilation).'
+      },
+      {
+        id: 'taurine',
+        name: 'Taurine',
+        shortName: 'Taurine',
+        category: 'Brain & Sleep',
+        functions: 'Sulfonic amino acid regulating cellular osmoregulation, calcium ion handling in heart/skeletal muscle, bile acid conjugation, and GABA-A receptor agonism.',
+        effects: 'Supports cardiovascular rhythm, protects mitochondria against oxidative stress, improves endurance hydration, and promotes calm focus.',
+        deficiency: 'Declines naturally with age; lower levels correlate with reduced mitochondrial efficiency and cellular stress.',
+        foods: 'Scallops, mussels, clams, dark-meat poultry, beef, and nori seaweed.',
+        rdaText: '1–3 g',
+        ulText: '6 g',
+        doseUnit: 'g',
+        standardDose: 1,
+        ulNumeric: 6,
+        riskLevel: 'Low',
+        mixingNotes: 'Smooths out Caffeine jitters and pairs well with Magnesium.'
+      },
+      {
+        id: 'nac',
+        name: 'N-Acetyl Cysteine (NAC)',
+        shortName: 'NAC',
+        category: 'Immunity',
+        functions: 'Delivers bioavailable L-cysteine, the rate-limiting amino acid required to synthesize intracellular Glutathione (GSH), and cleaves disulfide mucus bonds.',
+        effects: 'Replenishes liver detoxification and master antioxidant defenses, thins respiratory bronchial mucus, and modulates brain glutamate balance.',
+        deficiency: 'Depleted glutathione reserves under oxidative stress, toxin exposure, or respiratory illness.',
+        foods: 'Found in food as L-Cysteine in eggs, chicken, turkey, yogurt, garlic, and broccoli.',
+        rdaText: '600–1,200 mg',
+        ulText: '3,000 mg (GI upset / sulfur odor)',
+        doseUnit: 'mg',
+        standardDose: 600,
+        ulNumeric: 3000,
+        riskLevel: 'Low-Moderate',
+        mixingNotes: 'Best taken between meals with water. Avoid right before intense strength workouts if maximizing hypertrophy signaling.'
+      },
+      {
+        id: 'glycine',
+        name: 'Glycine',
+        shortName: 'Glycine',
+        category: 'Brain & Sleep',
+        functions: 'Inhibitory neurotransmitter in the brainstem/spinal cord that activates NMDA receptors in the suprachiasmatic nucleus to trigger peripheral vasodilation.',
+        effects: 'Gently lowers core body temperature to speed up sleep onset, improves slow-wave deep sleep quality, and supplies 1/3 of collagen amino acids.',
+        deficiency: 'Suboptimal endogenous synthesis can limit collagen turnover and glutathione production.',
+        foods: 'Bone broth, gelatin, pork/chicken skin, turkey, beef, and pumpkin seeds.',
+        rdaText: '3 g before bed',
+        ulText: '15 g',
+        doseUnit: 'g',
+        standardDose: 3,
+        ulNumeric: 15,
+        riskLevel: 'Low',
+        mixingNotes: 'Synergizes wonderfully with Magnesium Glycinate and L-Theanine in evening sleep stacks.'
+      },
+      {
+        id: 'probiotics',
+        name: 'Probiotics (Lactobacillus / Bifidobacterium)',
+        shortName: 'Probiotics',
+        category: 'Gut Health',
+        functions: 'Live commensal microorganisms that produce short-chain fatty acids (butyrate/lactate), lower colonic pH, and competitively exclude pathogenic bacteria.',
+        effects: 'Restores gut microbiome diversity after antibiotics, reduces bloating and irregular bowel habits, and modulates gut-associated immune tissue (GALT).',
+        deficiency: 'Microbiome dysbiosis causing gas, bloating, irregular stools, and heightened food sensitivities.',
+        foods: 'Kefir, live-culture Greek yogurt, sauerkraut, kimchi, miso, tempeh, and kombucha.',
+        rdaText: '10–50 Billion CFU',
+        ulText: '200 Billion CFU (Temporary gas/bloating)',
+        doseUnit: 'B CFU',
+        standardDose: 20,
+        ulNumeric: 200,
+        riskLevel: 'Low',
+        mixingNotes: 'Safe with almost all supplements; space 2 hours away from prescription antibiotics.'
+      },
+      {
+        id: 'psyllium-fiber',
+        name: 'Psyllium Husk / Prebiotic Fiber',
+        shortName: 'Psyllium Fiber',
+        category: 'Gut Health',
+        functions: 'Viscous soluble arabinoxylan fiber that absorbs water to form a non-fermentable gel, trapping bile acids and slowing glucose absorption.',
+        effects: 'Normalizes stool consistency (relieving both constipation and loose stools), lowers LDL cholesterol, and blunts post-meal blood sugar spikes.',
+        deficiency: 'Sluggish bowel transit, constipation, elevated LDL cholesterol, and starved beneficial gut flora.',
+        foods: 'Psyllium seed husks, oats, chia seeds, flaxseeds, lentils, chickpeas, and apples.',
+        rdaText: '5–10 g',
+        ulText: '30 g supplemental (Must drink plenty of water)',
+        doseUnit: 'g',
+        standardDose: 5,
+        ulNumeric: 30,
+        riskLevel: 'Moderate',
+        mixingNotes: 'IMPORTANT: Forms a gel that can trap vitamins/minerals. Space at least 2 hours from other supplements & meds!'
+      },
+      {
+        id: 'digestive-enzymes',
+        name: 'Digestive Enzymes (Amylase/Protease/Lipase)',
+        shortName: 'Enzymes',
+        category: 'Gut Health',
+        functions: 'Catalytic hydrolase enzymes (protease for proteins, lipase for triglycerides, amylase for starches, lactase for dairy) that cleave macronutrients.',
+        effects: 'Reduces post-meal heaviness, gas, and bloating, and enhances amino acid and fatty acid bioavailability from large meals.',
+        deficiency: 'Undigested food fermentation causing post-meal bloating, gas, fullness, and nutrient malabsorption.',
+        foods: 'Raw pineapple (bromelain), papaya (papain), kiwi (actinidin), mango, raw honey, and fermented miso.',
+        rdaText: '1–2 caps with meals',
+        ulText: '6 caps daily (Rare stomach irritation)',
+        doseUnit: 'caps',
+        standardDose: 1,
+        ulNumeric: 6,
+        riskLevel: 'Low',
+        mixingNotes: 'Take immediately before heavy meals; safe alongside Probiotics.'
+      },
+      {
+        id: 'melatonin',
+        name: 'Melatonin',
+        shortName: 'Melatonin',
+        category: 'Brain & Sleep',
+        functions: 'Indoleamine neurohormone secreted by the pineal gland in darkness; binds MT1 and MT2 receptors in the brain’s circadian clock to signal biological night.',
+        effects: 'Shortens time to fall asleep, shifts circadian phase for jet lag or shift work, and acts as a potent mitochondrial free-radical scavenger.',
+        deficiency: 'Delayed sleep phase onset, disrupted circadian rhythm from blue light exposure, and fragmented sleep.',
+        foods: 'Tart Montmorency cherries, pistachios, walnuts, oats, eggs, and salmon (trace natural amounts).',
+        rdaText: '0.5–3 mg',
+        ulText: '10 mg (Next-day grogginess / vivid dreams)',
+        doseUnit: 'mg',
+        standardDose: 1,
+        ulNumeric: 10,
+        riskLevel: 'Moderate',
+        mixingNotes: 'Avoid combining with other strong sedatives, alcohol, or heavy doses of Ashwagandha/Valerian unless testing tolerance.'
+      },
+      {
+        id: 'ashwagandha',
+        name: 'Ashwagandha (KSM-66 / Sensoril)',
+        shortName: 'Ashwagandha',
+        category: 'Brain & Sleep',
+        functions: 'Withanolide-rich adaptogenic root that modulates the hypothalamic-pituitary-adrenal (HPA) axis and exhibits GABA-mimetic neuroprotective activity.',
+        effects: 'Lowers elevated serum cortisol stress levels, reduces perceived anxiety, improves sleep onset, and supports VO2 max and strength recovery.',
+        deficiency: 'Adaptogenic herb (not an essential nutrient); used to counter chronic high-cortisol stress overload.',
+        foods: 'Traditional Ayurvedic root extract (Withania somnifera); not obtained from culinary foods.',
+        rdaText: '300–600 mg',
+        ulText: '1,500 mg (Drowsiness / rare thyroid or liver sensitivity)',
+        doseUnit: 'mg',
+        standardDose: 300,
+        ulNumeric: 1500,
+        riskLevel: 'Moderate',
+        mixingNotes: 'Cycle off periodically (e.g., 8 weeks on, 2 off). Additive calming effect with Melatonin or sedatives.'
+      },
+      {
+        id: 'caffeine',
+        name: 'Caffeine',
+        shortName: 'Caffeine',
+        category: 'Brain & Sleep',
+        functions: 'Competitively blocks A1 and A2A adenosine receptors in the central nervous system, preventing drowsiness signaling and increasing dopamine/epinephrine release.',
+        effects: 'Increases alertness, reaction speed, cognitive vigilance, fat oxidation, and muscular endurance/power output.',
+        deficiency: 'Not essential; abrupt cessation in regular users causes temporary adenosine rebound headaches and fatigue.',
+        foods: 'Coffee beans, espresso, matcha/green tea, black tea, yerba mate, cacao/dark chocolate, and guarana.',
+        rdaText: '50–200 mg',
+        ulText: '400 mg (Jitters, rapid heart rate, sleep disruption)',
+        doseUnit: 'mg',
+        standardDose: 100,
+        ulNumeric: 400,
+        riskLevel: 'Low-Moderate',
+        mixingNotes: 'Pair with L-Theanine to smooth jitters. Can slightly reduce Iron/Calcium uptake if taken simultaneously.'
+      },
+      {
+        id: 'rhodiola',
+        name: 'Rhodiola Rosea',
+        shortName: 'Rhodiola',
+        category: 'Energy',
+        functions: 'Standardized rosavin and salidroside adaptogen that inhibits monoamine breakdown and activates AMPK cellular energy pathways under stress.',
+        effects: 'Combats burnout and mental exhaustion, sharpens focus during prolonged work or sleep loss, and improves physical stamina.',
+        deficiency: 'Adaptogenic herb (not an essential nutrient); used during periods of high cognitive or physical stress.',
+        foods: 'Arctic golden root extract (Rhodiola rosea); not present in standard dietary foods.',
+        rdaText: '200–400 mg',
+        ulText: '1,000 mg (Overstimulation / insomnia if taken late)',
+        doseUnit: 'mg',
+        standardDose: 200,
+        ulNumeric: 1000,
+        riskLevel: 'Low-Moderate',
+        mixingNotes: 'Take in the morning/early afternoon; stacking with high-dose Caffeine may feel overly stimulating.'
+      },
+      {
+        id: 'lions-mane',
+        name: "Lion's Mane Mushroom",
+        shortName: "Lion's Mane",
+        category: 'Brain & Sleep',
+        functions: 'Contains aromatic hericenones (fruiting body) and diterpenoid erinacines (mycelium) that cross the blood-brain barrier to stimulate Nerve Growth Factor (NGF).',
+        effects: 'Supports neurogenesis, memory recall, verbal fluency, mental clarity, and peripheral nerve regeneration.',
+        deficiency: 'Functional nootropic mushroom (not an essential nutrient).',
+        foods: 'Cooked Lion’s Mane culinary mushrooms (Hericium erinaceus).',
+        rdaText: '500–1,000 mg',
+        ulText: '3,000 mg',
+        doseUnit: 'mg',
+        standardDose: 500,
+        ulNumeric: 3000,
+        riskLevel: 'Low',
+        mixingNotes: 'Stacks smoothly with Caffeine, L-Theanine, and B-Vitamins.'
+      },
+      {
+        id: 'curcumin',
+        name: 'Curcumin (Turmeric + Piperine)',
+        shortName: 'Curcumin',
+        category: 'Immunity',
+        functions: 'Polyphenolic curcuminoid that inhibits the master inflammatory transcription factor NF-kB, COX-2, and lipoxygenase enzymes while activating Nrf2.',
+        effects: 'Reduces joint stiffness and exercise-induced muscle soreness, supports antioxidant defense, and promotes healthy endothelial function.',
+        deficiency: 'Botanical polyphenol (not an essential nutrient).',
+        foods: 'Fresh or ground turmeric root paired with black pepper (piperine increases absorption by ~2,000%) and healthy fats.',
+        rdaText: '500–1,000 mg',
+        ulText: '4,000 mg (GI upset / mild blood thinning)',
+        doseUnit: 'mg',
+        standardDose: 500,
+        ulNumeric: 4000,
+        riskLevel: 'Low-Moderate',
+        mixingNotes: 'Take with black pepper (piperine) and healthy fats. High doses can inhibit Iron absorption slightly.'
+      },
+      {
+        id: 'glucosamine',
+        name: 'Glucosamine & Chondroitin',
+        shortName: 'Glucosamine',
+        category: 'Bone & Skin',
+        functions: 'Supplies amino sugars and sulfated glycosaminoglycans that attract water into articular cartilage proteoglycans and inhibit cartilage-degrading enzymes.',
+        effects: 'Cushions weight-bearing joints (knees/hips), reduces chronic joint friction discomfort, and supports long-term mobility.',
+        deficiency: 'Age-related decline in endogenous proteoglycan synthesis contributes to cartilage wear.',
+        foods: 'Shellfish shells (chitin), animal cartilage, bone broth, and chicken feet.',
+        rdaText: '1,500 mg / 1,200 mg',
+        ulText: '3,000 mg',
+        doseUnit: 'mg',
+        standardDose: 1500,
+        ulNumeric: 3000,
+        riskLevel: 'Low',
+        mixingNotes: 'Pairs well with Collagen and Curcumin. Note: Glucosamine is often derived from shellfish.'
+      },
+      {
+        id: 'elderberry-garlic',
+        name: 'Elderberry / Echinacea / Garlic Extract',
+        shortName: 'Elderberry+',
+        category: 'Immunity',
+        functions: 'Delivers anthocyanin polyphenols, alkamides, and organosulfur allicin compounds that stimulate macrophage/NK-cell activity and endothelial nitric oxide.',
+        effects: 'Shortens seasonal upper-respiratory immune challenges, supports healthy blood pressure, and improves lipid oxidation resistance.',
+        deficiency: 'Botanical phytochemicals (not essential nutrients).',
+        foods: 'Cooked black elderberries, raw crushed garlic cloves, aged black garlic, and echinacea herbal tea.',
+        variants: [
+          { name: 'Black Elderberry (Sambucus nigra)', detail: 'Rich in cyanidin-3-glucoside anthocyanins that help block viral hemagglutinin entry and support upper-respiratory recovery.' },
+          { name: 'Echinacea purpurea', detail: 'Alkamides and polysaccharides that acutely prime innate immune white blood cells at the onset of seasonal stress.' },
+          { name: 'Aged Garlic Extract (Allicin / SAC)', detail: 'Supports nitric oxide vasodilation for healthy blood pressure, cholesterol balance, and year-round immune vigilance.' }
+        ],
+        rdaText: '300–600 mg',
+        ulText: '2,400 mg (Garlic thins blood at high extracts)',
+        doseUnit: 'mg',
+        standardDose: 500,
+        ulNumeric: 2400,
+        riskLevel: 'Low-Moderate',
+        mixingNotes: 'Pairs well with Vitamin C and Zinc. Aged garlic has mild additive blood-thinning effects with Omega-3/Vit E.'
+      }
+    ];
+
+    // 3. APPLICATION STATE (Persisted in localStorage)
+    const STORAGE_KEY = 'supp_tracker_list_v3';
+
+    let state = {
+      selectedCategory: 'ALL',
+      detailedMode: false,
+      inspectedId: null,
+      inspectQty: 1,
+      inspectReturnModal: null, // Tracks 'codex-modal' or 'category-modal' for instant return
+      cart: [
+        { id: 'vit-d3', qty: 1, stockStatus: 'In Stock' },
+        { id: 'vit-c', qty: 1, stockStatus: 'In Stock' }
+      ]
+    };
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed.cart)) {
+            state.cart = parsed.cart;
+          }
+          if (typeof parsed.detailedMode === 'boolean') {
+            state.detailedMode = parsed.detailedMode;
+          }
+        }
+      } catch (err) {
+        console.warn('Could not load saved list:', err);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          cart: state.cart,
+          detailedMode: state.detailedMode
+        }));
+      } catch (err) {
+        console.warn('Could not save list:', err);
+      }
+    }
+
+    // 4. HELPER UTILITIES
+    function getSupplementById(id) {
+      return SUPPLEMENTS_DB.find(item => item.id === id);
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-slate-900 border-neonEmerald text-emerald-300 shadow-emerald-glow',
+        warning: 'bg-slate-900 border-neonAmber text-amber-300',
+        danger: 'bg-slate-900 border-neonCrimson text-red-300 shadow-crimson-glow',
+        info: 'bg-slate-900 border-neonCyan text-cyan-200 shadow-cyan-glow'
+      };
+      toast.className = `px-3.5 py-2.5 rounded-xl border text-xs font-medium shadow-lg transition-all duration-300 transform translate-x-0 ${colors[type] || colors.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateX(12px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 2600);
+    }
+
+    function getRiskBadgeClasses(riskLevel) {
+      if (riskLevel === 'Low') return 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+      if (riskLevel === 'Low-Moderate') return 'bg-amber-500/15 text-amber-300 border border-amber-500/30';
+      return 'bg-red-500/15 text-red-400 border border-red-500/30';
+    }
+
+    function getDetailedChipClasses(riskLevel, inCart) {
+      const ring = inCart ? 'ring-2 ring-neonCyan ring-offset-1 ring-offset-obsidian' : '';
+      if (riskLevel === 'Low') {
+        return `bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border-emerald-500/60 ${ring}`;
+      }
+      if (riskLevel === 'Low-Moderate') {
+        return `bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border-amber-500/60 ${ring}`;
+      }
+      return `bg-red-500/15 hover:bg-red-500/25 text-red-200 border-red-500/60 ${ring}`;
+    }
+
+    function getDetailedCardClasses(riskLevel, inCart) {
+      const ring = inCart ? 'ring-1 ring-neonCyan/80' : '';
+      if (riskLevel === 'Low') {
+        return `bg-emerald-950/25 border-emerald-500/50 hover:border-emerald-400 ${ring}`;
+      }
+      if (riskLevel === 'Low-Moderate') {
+        return `bg-amber-950/25 border-amber-500/50 hover:border-amber-400 ${ring}`;
+      }
+      return `bg-red-950/25 border-red-500/50 hover:border-red-400 ${ring}`;
+    }
+
+    function getRiskDotColor(riskLevel) {
+      if (riskLevel === 'Low') return 'bg-emerald-400';
+      if (riskLevel === 'Low-Moderate') return 'bg-amber-400';
+      return 'bg-red-400';
+    }
+
+    function toggleDetailedMode() {
+      state.detailedMode = !state.detailedMode;
+      saveState();
+      updateDetailedModeUI();
+      renderSupplementStrip();
+      if (!document.getElementById('codex-modal').classList.contains('hidden')) {
+        renderCodexGrid();
+      }
+      showToast(
+        state.detailedMode
+          ? 'Detailed Mode ON: Supplements color-coded by mixing risk'
+          : 'Detailed Mode OFF',
+        'info'
+      );
+    }
+
+    function updateDetailedModeUI() {
+      const isOn = state.detailedMode;
+      // Main header button
+      const mainBtn = document.getElementById('detailed-mode-btn');
+      const mainDot = document.getElementById('detailed-mode-dot');
+      const mainState = document.getElementById('detailed-mode-state');
+      const legend = document.getElementById('detailed-mode-legend');
+
+      if (mainBtn && mainDot && mainState) {
+        mainBtn.className = isOn
+          ? 'text-xs font-medium px-2.5 py-1 rounded-lg border transition flex items-center gap-1.5 bg-neonCyan/15 text-neonCyan border-neonCyan/60 shadow-cyan-glow'
+          : 'text-xs font-medium px-2.5 py-1 rounded-lg border transition flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-slate-300 border-slate-700';
+        mainDot.className = isOn ? 'w-2 h-2 rounded-full bg-neonCyan animate-pulse' : 'w-2 h-2 rounded-full bg-slate-500';
+        mainState.textContent = isOn ? 'ON' : 'OFF';
+      }
+      if (legend) {
+        legend.classList.toggle('hidden', !isOn);
+      }
+
+      // Codex modal toggle button
+      const codexBtn = document.getElementById('codex-detailed-btn');
+      const codexDot = document.getElementById('codex-detailed-dot');
+      const codexState = document.getElementById('codex-detailed-state');
+      if (codexBtn && codexDot && codexState) {
+        codexBtn.className = isOn
+          ? 'text-xs font-medium px-2.5 py-1.5 rounded-lg border transition flex items-center gap-1.5 bg-neonCyan/15 text-neonCyan border-neonCyan/60'
+          : 'text-xs font-medium px-2.5 py-1.5 rounded-lg border transition flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-slate-300 border-slate-700';
+        codexDot.className = isOn ? 'w-2 h-2 rounded-full bg-neonCyan' : 'w-2 h-2 rounded-full bg-slate-500';
+        codexState.textContent = isOn ? 'ON' : 'OFF';
+      }
+    }
+
+    // 5. RENDER SUPPLEMENTS BAR & CATEGORIES BAR
+    function renderCategoryStrip() {
+      const strip = document.getElementById('category-strip');
+      strip.innerHTML = CATEGORIES.map(cat => {
+        const isActive = state.selectedCategory === cat.id;
+        return `
+          <button onclick="selectCategory('${cat.id}')"
+            class="shrink-0 px-3.5 py-2 rounded-xl font-medium text-xs border transition flex items-center gap-1.5 active:scale-95 ${
+              isActive
+                ? 'bg-neonEmerald text-obsidian border-neonEmerald font-bold shadow-emerald-glow'
+                : 'bg-slate-900/90 hover:bg-slate-800 text-slate-300 border-slate-700/80'
+            }">
+            <span>${cat.icon}</span>
+            <span>${cat.short}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderSupplementStrip() {
+      const strip = document.getElementById('supplement-strip');
+      const filterLabel = document.getElementById('active-filter-label');
+      const addAllCatBtn = document.getElementById('add-all-category-btn');
+
+      const filtered = state.selectedCategory === 'ALL'
+        ? SUPPLEMENTS_DB
+        : SUPPLEMENTS_DB.filter(s => s.category === state.selectedCategory);
+
+      const catObj = CATEGORIES.find(c => c.id === state.selectedCategory);
+      filterLabel.textContent = `${catObj ? catObj.short.toUpperCase() : 'ALL'} (${filtered.length})`;
+
+      if (addAllCatBtn) {
+        if (state.selectedCategory === 'ALL') {
+          addAllCatBtn.classList.add('hidden');
+        } else {
+          addAllCatBtn.textContent = `+ Add All ${catObj ? catObj.short : ''} (${filtered.length})`;
+          addAllCatBtn.classList.remove('hidden');
+        }
+      }
+
+      strip.innerHTML = filtered.map(supp => {
+        const inCart = state.cart.find(c => c.id === supp.id);
+        const chipStyle = state.detailedMode
+          ? getDetailedChipClasses(supp.riskLevel, inCart)
+          : (inCart
+              ? 'bg-neonCyan/20 text-neonCyan border-neonCyan shadow-cyan-glow'
+              : 'bg-slate-900/90 hover:bg-slate-800 text-slate-200 border-slate-700/80 hover:border-neonCyan/50');
+
+        return `
+          <button onclick="openInspectModal('${supp.id}')"
+            class="shrink-0 px-3.5 py-2 rounded-xl font-medium text-xs border transition flex items-center gap-1.5 active:scale-95 ${chipStyle}">
+            ${state.detailedMode ? `<span class="w-2 h-2 rounded-full ${getRiskDotColor(supp.riskLevel)}" title="${supp.riskLevel} Risk"></span>` : ''}
+            <span>${supp.shortName}</span>
+            ${inCart ? `<span class="px-1.5 py-0.2 rounded bg-neonCyan text-obsidian font-mono text-[10px] font-bold">${inCart.qty}x</span>` : ''}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectCategory(catId) {
+      state.selectedCategory = catId;
+      renderCategoryStrip();
+      renderSupplementStrip();
+      closeModal('category-modal');
+    }
+
+    function addManySupplements(suppList, groupLabel) {
+      if (!suppList || suppList.length === 0) return;
+      let addedCount = 0;
+      suppList.forEach(supp => {
+        const existing = state.cart.find(c => c.id === supp.id);
+        if (!existing) {
+          state.cart.push({ id: supp.id, qty: 1, stockStatus: 'In Stock' });
+          addedCount++;
+        }
+      });
+      saveState();
+      refreshAllDashboard();
+      if (!document.getElementById('codex-modal').classList.contains('hidden')) {
+        renderCodexGrid();
+      }
+      if (!document.getElementById('cart-loadout-view').classList.contains('hidden')) {
+        renderCartView();
+      }
+      if (addedCount > 0) {
+        showToast(`Added ${addedCount} supplement${addedCount === 1 ? '' : 's'} from ${groupLabel}!`, 'success');
+      } else {
+        showToast(`All ${suppList.length} supplements in ${groupLabel} are already in your list.`, 'info');
+      }
+    }
+
+    function addAllInSelectedCategory() {
+      const filtered = state.selectedCategory === 'ALL'
+        ? SUPPLEMENTS_DB
+        : SUPPLEMENTS_DB.filter(s => s.category === state.selectedCategory);
+      const catObj = CATEGORIES.find(c => c.id === state.selectedCategory);
+      addManySupplements(filtered, catObj ? catObj.short : 'Category');
+    }
+
+    function addAllInCategoryById(catId) {
+      const filtered = catId === 'ALL'
+        ? SUPPLEMENTS_DB
+        : SUPPLEMENTS_DB.filter(s => s.category === catId);
+      const catObj = CATEGORIES.find(c => c.id === catId);
+      addManySupplements(filtered, catObj ? catObj.short : 'Category');
+    }
+
+    // 6. OVERDOSE METER (INTERACTIVE SVG PIE CHART)
+    const SLICE_PALETTE = [
+      '#00f0ff',
+      '#10b981',
+      '#a855f7',
+      '#3b82f6',
+      '#ec4899',
+      '#14b8a6',
+      '#6366f1',
+      '#84cc16'
+    ];
+
+    function renderOverdosePieChart() {
+      const group = document.getElementById('pie-slices-group');
+      const centerCount = document.getElementById('pie-center-count');
+      const statusBadge = document.getElementById('overdose-status-badge');
+      const hoverInfo = document.getElementById('pie-hover-info');
+
+      centerCount.textContent = state.cart.length;
+
+      if (state.cart.length === 0) {
+        group.innerHTML = `
+          <text x="0" y="-44" text-anchor="middle" fill="#64748b" font-family="Inter, sans-serif" font-size="9">
+            NO SUPPLEMENTS ADDED
+          </text>
+        `;
+        statusBadge.textContent = 'EMPTY LIST';
+        statusBadge.className = 'text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700';
+        hoverInfo.textContent = 'Select a supplement above to add it to your meter';
+        return;
+      }
+
+      let maxPct = 0;
+      let overdoseNames = [];
+
+      const itemsData = state.cart.map((entry, idx) => {
+        const supp = getSupplementById(entry.id);
+        const totalDose = supp.standardDose * entry.qty;
+        const ulPct = Math.round((totalDose / supp.ulNumeric) * 100);
+        if (ulPct > maxPct) maxPct = ulPct;
+        if (ulPct >= 100) overdoseNames.push(supp.shortName);
+
+        const sliceWeight = Math.max(18, Math.min(ulPct, 160));
+        let fill = SLICE_PALETTE[idx % SLICE_PALETTE.length];
+        if (ulPct >= 100) fill = '#ef4444';
+        else if (ulPct >= 75) fill = '#f59e0b';
+
+        return { supp, entry, totalDose, ulPct, sliceWeight, fill };
+      });
+
+      const totalWeight = itemsData.reduce((acc, item) => acc + item.sliceWeight, 0);
+      const radius = 92;
+      const innerR = 26;
+      let startAngle = -Math.PI / 2;
+
+      let svgMarkup = '';
+
+      itemsData.forEach(item => {
+        const sliceAngle = (item.sliceWeight / totalWeight) * Math.PI * 2;
+        const endAngle = startAngle + sliceAngle;
+        const midAngle = startAngle + sliceAngle / 2;
+
+        if (itemsData.length === 1) {
+          svgMarkup += `
+            <g class="pie-slice" onclick="openInspectModal('${item.supp.id}')"
+               onmouseenter="updatePieHover('${item.supp.shortName}: ${item.totalDose}${item.supp.doseUnit} (${item.ulPct}% of Daily Limit)')"
+               onmouseleave="resetPieHover()">
+              <circle cx="0" cy="0" r="${radius}" fill="${item.fill}" fill-opacity="0.28" stroke="${item.fill}" stroke-width="2.5" />
+              <text x="0" y="-54" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-weight="700" font-size="11">
+                ${item.supp.shortName}
+              </text>
+              <text x="0" y="-41" text-anchor="middle" fill="${item.fill}" font-family="JetBrains Mono" font-size="9">
+                ${item.ulPct}% Limit
+              </text>
+            </g>
+          `;
+        } else {
+          const x1 = Math.cos(startAngle) * radius;
+          const y1 = Math.sin(startAngle) * radius;
+          const x2 = Math.cos(endAngle) * radius;
+          const y2 = Math.sin(endAngle) * radius;
+
+          const ix1 = Math.cos(endAngle) * innerR;
+          const iy1 = Math.sin(endAngle) * innerR;
+          const ix2 = Math.cos(startAngle) * innerR;
+          const iy2 = Math.sin(startAngle) * innerR;
+
+          const largeArc = sliceAngle > Math.PI ? 1 : 0;
+
+          const d = [
+            `M ${ix2.toFixed(2)} ${iy2.toFixed(2)}`,
+            `L ${x1.toFixed(2)} ${y1.toFixed(2)}`,
+            `A ${radius} ${radius} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`,
+            `L ${ix1.toFixed(2)} ${iy1.toFixed(2)}`,
+            `A ${innerR} ${innerR} 0 ${largeArc} 0 ${ix2.toFixed(2)} ${iy2.toFixed(2)}`,
+            'Z'
+          ].join(' ');
+
+          const labelR = 59;
+          const lx = Math.cos(midAngle) * labelR;
+          const ly = Math.sin(midAngle) * labelR;
+          const showLabel = sliceAngle > 0.36;
+
+          svgMarkup += `
+            <g class="pie-slice" onclick="openInspectModal('${item.supp.id}')"
+               onmouseenter="updatePieHover('${item.supp.shortName}: ${item.totalDose}${item.supp.doseUnit} (${item.ulPct}% of Daily Limit)')"
+               onmouseleave="resetPieHover()">
+              <path d="${d}" fill="${item.fill}" fill-opacity="0.30" stroke="${item.fill}" stroke-width="2" />
+              ${showLabel ? `
+                <text x="${lx.toFixed(1)}" y="${(ly - 2).toFixed(1)}" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-weight="700" font-size="10">
+                  ${item.supp.shortName}
+                </text>
+                <text x="${lx.toFixed(1)}" y="${(ly + 10).toFixed(1)}" text-anchor="middle" fill="#cbd5e1" font-family="JetBrains Mono" font-size="8.5">
+                  ${item.ulPct}% Limit
+                </text>
+              ` : ''}
+            </g>
+          `;
+        }
+
+        startAngle = endAngle;
+      });
+
+      group.innerHTML = svgMarkup;
+
+      if (overdoseNames.length > 0) {
+        statusBadge.textContent = `OVERDOSE ALERT (${maxPct}%)`;
+        statusBadge.className = 'text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-red-500/20 text-red-400 border border-red-500/50 animate-pulse';
+      } else if (maxPct >= 75) {
+        statusBadge.textContent = `NEAR LIMIT (${maxPct}%)`;
+        statusBadge.className = 'text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40';
+      } else {
+        statusBadge.textContent = `SAFE AMOUNT (MAX ${maxPct}%)`;
+        statusBadge.className = 'text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+      }
+    }
+
+    function updatePieHover(text) {
+      const el = document.getElementById('pie-hover-info');
+      el.textContent = text;
+      el.classList.add('text-neonCyan');
+    }
+
+    function resetPieHover() {
+      const el = document.getElementById('pie-hover-info');
+      el.textContent = 'Click any slice to see details & daily limit';
+      el.classList.remove('text-neonCyan');
+    }
+
+    // 7. RISK LEVEL METER & INTERACTION ENGINE
+    function evaluateStackInteractions() {
+      const ids = new Set(state.cart.map(c => c.id));
+      const warnings = [];
+      const synergies = [];
+      let riskScore = 0;
+
+      if (state.cart.length === 0) {
+        return { score: 0, label: 'NONE (0%)', color: 'bg-slate-600', textColor: 'text-slate-400', warnings, synergies };
+      }
+
+      state.cart.forEach(entry => {
+        const s = getSupplementById(entry.id);
+        const ulPct = ((s.standardDose * entry.qty) / s.ulNumeric) * 100;
+
+        if (s.riskLevel === 'Low') riskScore += 7;
+        else if (s.riskLevel === 'Low-Moderate') riskScore += 14;
+        else if (s.riskLevel === 'Moderate') riskScore += 24;
+
+        if (ulPct >= 100) {
+          riskScore += 35;
+          warnings.push(`⚠️ OVERDOSE RISK: ${s.shortName} is at ${Math.round(ulPct)}% of Upper Limit (${s.ulText}).`);
+        } else if (ulPct >= 75) {
+          riskScore += 15;
+          warnings.push(`⚡ HIGH AMOUNT: ${s.shortName} is approaching Upper Limit (${Math.round(ulPct)}%).`);
+        }
+      });
+
+      if (ids.has('calcium') && ids.has('iron')) {
+        riskScore += 22;
+        warnings.push('🚫 CONFLICT: Calcium blocks Iron absorption — take 2+ hours apart.');
+      }
+      if (ids.has('zinc') && ids.has('copper')) {
+        riskScore += 16;
+        warnings.push('⏳ SPACE APART: Zinc & Copper compete for uptake — take at separate meals.');
+      }
+      if (ids.has('zinc') && ids.has('iron')) {
+        riskScore += 16;
+        warnings.push('⏳ SPACE APART: Zinc & Iron compete for absorption (leave a 2h gap).');
+      }
+      if (ids.has('psyllium-fiber') && state.cart.length > 1) {
+        riskScore += 20;
+        warnings.push('⏳ FIBER TRAP: Psyllium Fiber blocks vitamin/mineral absorption — take 2h apart.');
+      }
+      if (ids.has('melatonin') && ids.has('ashwagandha')) {
+        riskScore += 15;
+        warnings.push('💤 EXTRA DROWSINESS: Melatonin + Ashwagandha can increase sleepiness.');
+      }
+      if (ids.has('caffeine') && ids.has('melatonin')) {
+        riskScore += 14;
+        warnings.push('⚖️ OPPOSING EFFECTS: Caffeine blocks sleep signals targeted by Melatonin.');
+      }
+      if (ids.has('caffeine') && ids.has('rhodiola')) {
+        riskScore += 12;
+        warnings.push('⚡ DOUBLE STIMULANT: Caffeine + Rhodiola may feel overly stimulating.');
+      }
+
+      if (ids.has('vit-d3') && ids.has('vit-k2')) {
+        synergies.push('✨ GOOD PAIRING: Vit D3 + Vit K2 directs calcium into bones instead of arteries.');
+      }
+      if (ids.has('vit-d3') && ids.has('magnesium')) {
+        synergies.push('✨ GOOD PAIRING: Magnesium helps activate Vitamin D3 in the body.');
+      }
+      if (ids.has('iron') && ids.has('vit-c')) {
+        synergies.push('✨ GOOD PAIRING: Vitamin C boosts Iron absorption up to 3x.');
+      }
+      if (ids.has('caffeine') && ids.has('l-theanine')) {
+        synergies.push('✨ GOOD PAIRING: L-Theanine smooths out Caffeine jitters for calm focus.');
+      }
+      if (ids.has('collagen') && ids.has('vit-c')) {
+        synergies.push('✨ GOOD PAIRING: Vitamin C supports Collagen production.');
+      }
+
+      const clampedScore = Math.min(100, Math.max(8, riskScore));
+      let label = `LOW (${clampedScore}%)`;
+      let color = 'bg-emerald-500';
+      let textColor = 'text-emerald-400';
+
+      if (clampedScore >= 70) {
+        label = `HIGH (${clampedScore}%)`;
+        color = 'bg-red-500';
+        textColor = 'text-red-400';
+      } else if (clampedScore >= 38) {
+        label = `MODERATE (${clampedScore}%)`;
+        color = 'bg-amber-500';
+        textColor = 'text-amber-300';
+      }
+
+      return { score: clampedScore, label, color, textColor, warnings, synergies };
+    }
+
+    function renderRiskMeterAndCartSummary() {
+      const evalResult = evaluateStackInteractions();
+      const fill = document.getElementById('risk-level-fill');
+      const text = document.getElementById('risk-level-text');
+      const summaryBox = document.getElementById('stack-interaction-summary');
+      const badgeCount = document.getElementById('cart-badge-count');
+      const riskCard = document.getElementById('risk-meter-card');
+
+      const totalUnits = state.cart.reduce((sum, item) => sum + item.qty, 0);
+      badgeCount.textContent = totalUnits;
+
+      fill.style.width = `${evalResult.score}%`;
+      fill.className = `h-full rounded transition-all duration-500 risk-bar-segments ${evalResult.color}`;
+      text.textContent = evalResult.label;
+      text.className = `font-mono text-xs font-bold ${evalResult.textColor}`;
+
+      if (evalResult.score >= 70) {
+        riskCard.classList.add('danger-pulse');
+      } else {
+        riskCard.classList.remove('danger-pulse');
+      }
+
+      const lines = [
+        ...evalResult.warnings.map(w => `<div class="text-amber-300 leading-snug">${w}</div>`),
+        ...evalResult.synergies.map(s => `<div class="text-neonEmerald leading-snug">${s}</div>`)
+      ];
+
+      if (lines.length === 0) {
+        summaryBox.innerHTML = state.cart.length === 0
+          ? ` `
+          : `<div class="text-emerald-400">&#10003; Safe combination: No negative interactions detected.</div>`;
+      } else {
+        summaryBox.innerHTML = lines.join('');
+      }
+    }
+
+    // 8. MY SUPPLEMENT LIST / CART VIEW
+    function toggleCartView(showCart) {
+      const mainView = document.getElementById('main-dashboard-view');
+      const cartView = document.getElementById('cart-loadout-view');
+      if (showCart) {
+        mainView.classList.add('hidden');
+        cartView.classList.remove('hidden');
+        renderCartView();
+      } else {
+        cartView.classList.add('hidden');
+        mainView.classList.remove('hidden');
+        refreshAllDashboard();
+      }
+    }
+
+    function renderCartView() {
+      const listEl = document.getElementById('cart-items-list');
+      const alertsEl = document.getElementById('cart-detailed-alerts');
+
+      if (state.cart.length === 0) {
+        listEl.innerHTML = `
+          <div class="text-center py-10 bg-obsidian/70 border border-slate-800 rounded-2xl">
+            <p class="text-sm text-slate-300 font-medium">Your supplement list is empty.</p>
+            <p class="text-xs text-slate-500 mt-1">Return to the main menu to add supplements.</p>
+          </div>
+        `;
+      } else {
+        listEl.innerHTML = state.cart.map(entry => {
+          const supp = getSupplementById(entry.id);
+          const totalDose = supp.standardDose * entry.qty;
+          const ulPct = Math.round((totalDose / supp.ulNumeric) * 100);
+          const stockColors = {
+            'In Stock': 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
+            'Low Stock': 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+            'Need to Buy': 'bg-red-500/15 text-red-400 border-red-500/30'
+          };
+
+          return `
+            <div class="bg-obsidian/90 border border-slate-800 hover:border-slate-700 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-mono text-sm font-bold text-neonCyan">${entry.qty}x</span>
+                  <button onclick="openInspectModal('${supp.id}')" class="font-display text-sm font-bold text-white hover:text-neonCyan text-left transition">
+                    ${supp.shortName}
+                  </button>
+                  <button onclick="cycleStockStatus('${supp.id}')" title="Click to toggle inventory status"
+                    class="text-[11px] font-medium px-2 py-0.5 rounded border transition ${stockColors[entry.stockStatus] || stockColors['In Stock']}">
+                    ${entry.stockStatus}
+                  </button>
+                </div>
+                <div class="text-xs font-mono text-slate-400">
+                  Amount: <span class="text-slate-200">${totalDose} ${supp.doseUnit}</span>
+                  &bull; Daily Limit: <span class="${ulPct >= 100 ? 'text-red-400 font-bold' : ulPct >= 75 ? 'text-amber-300' : 'text-emerald-400'}">${ulPct}%</span>
+                  &bull; Risk: <span class="text-slate-300">${supp.riskLevel}</span>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2 self-end sm:self-center">
+                <button onclick="updateCartItemQty('${supp.id}', -1)" title="Decrease amount" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-mono font-bold border border-slate-700">-</button>
+                <span class="w-7 text-center font-mono text-xs font-bold text-white">${entry.qty}</span>
+                <button onclick="updateCartItemQty('${supp.id}', 1)" title="Increase amount" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-mono font-bold border border-slate-700">+</button>
+                <button onclick="removeCartItem('${supp.id}')" aria-label="Remove item" class="ml-1 px-2.5 py-1.5 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-400 border border-red-500/30 text-xs font-semibold flex items-center gap-1 transition">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                  <span>Remove</span>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const evalResult = evaluateStackInteractions();
+      const lines = [
+        `<div class="flex items-center justify-between border-b border-slate-800 pb-1.5 mb-1.5">
+          <span class="text-slate-400 uppercase font-semibold">Combined Mixing Risk:</span>
+          <span class="font-mono font-bold ${evalResult.textColor}">${evalResult.label}</span>
+        </div>`,
+        ...evalResult.warnings.map(w => `<div class="text-amber-300">${w}</div>`),
+        ...evalResult.synergies.map(s => `<div class="text-neonEmerald">${s}</div>`)
+      ];
+      if (evalResult.warnings.length === 0 && evalResult.synergies.length === 0) {
+        lines.push(`<div class="text-slate-400">No negative interactions detected in your current list.</div>`);
+      }
+      alertsEl.innerHTML = lines.join('');
+    }
+
+    function cycleStockStatus(id) {
+      const order = ['In Stock', 'Low Stock', 'Need to Buy'];
+      const item = state.cart.find(c => c.id === id);
+      if (!item) return;
+      const nextIdx = (order.indexOf(item.stockStatus) + 1) % order.length;
+      item.stockStatus = order[nextIdx];
+      saveState();
+      renderCartView();
+    }
+
+    function updateCartItemQty(id, delta) {
+      const idx = state.cart.findIndex(c => c.id === id);
+      if (idx === -1) return;
+      state.cart[idx].qty += delta;
+      if (state.cart[idx].qty <= 0) {
+        state.cart.splice(idx, 1);
+      }
+      saveState();
+      renderCartView();
+      refreshAllDashboard();
+    }
+
+    function removeCartItem(id) {
+      const supp = getSupplementById(id);
+      state.cart = state.cart.filter(c => c.id !== id);
+      saveState();
+      renderCartView();
+      refreshAllDashboard();
+      showToast(`Removed ${supp ? supp.shortName : 'item'} from list`, 'info');
+    }
+
+    function clearLoadout() {
+      if (state.cart.length === 0) {
+        showToast('Your supplement list is already empty.', 'info');
+        return;
+      }
+      state.cart = [];
+      saveState();
+      if (!document.getElementById('cart-loadout-view').classList.contains('hidden')) {
+        renderCartView();
+      }
+      refreshAllDashboard();
+      showToast('Cleared all supplements from your list', 'warning');
+    }
+
+    // 9. MODALS: SUPPLEMENT DETAILS, ALL 50 SUPPLEMENTS, & CATEGORIES GRID
+    function openInspectModal(id, fromModal = null) {
+      const supp = getSupplementById(id);
+      if (!supp) return;
+
+      // Immediately close any open overlay (instant override)
+      closeModal('codex-modal');
+      closeModal('category-modal');
+
+      state.inspectedId = id;
+      state.inspectReturnModal = fromModal;
+      const existing = state.cart.find(c => c.id === id);
+      state.inspectQty = existing ? existing.qty : 1;
+
+      // Configure optional Back button if launched from All Supplements or Categories overlay
+      const backBtn = document.getElementById('inspect-back-btn');
+      if (fromModal === 'codex-modal') {
+        backBtn.textContent = '← Back to All Supplements';
+        backBtn.classList.remove('hidden');
+      } else if (fromModal === 'category-modal') {
+        backBtn.textContent = '← Back to Categories';
+        backBtn.classList.remove('hidden');
+      } else {
+        backBtn.classList.add('hidden');
+      }
+
+      document.getElementById('inspect-category-tag').textContent = supp.category;
+      document.getElementById('inspect-title').textContent = supp.name;
+      document.getElementById('inspect-rda').textContent = supp.rdaText;
+      document.getElementById('inspect-ul').textContent = supp.ulText;
+
+      // Populate 4 structured information sections
+      document.getElementById('inspect-functions').textContent = supp.functions;
+      document.getElementById('inspect-effects').textContent = supp.effects;
+      document.getElementById('inspect-deficiency').textContent = supp.deficiency;
+      document.getElementById('inspect-foods').textContent = supp.foods;
+
+      // Populate Sub-Compound / Form Breakdown if available
+      const variantsBox = document.getElementById('inspect-variants-box');
+      const variantsList = document.getElementById('inspect-variants-list');
+      if (Array.isArray(supp.variants) && supp.variants.length > 0) {
+        variantsList.innerHTML = supp.variants.map(v => `
+          <div class="bg-obsidian/90 border border-slate-800 rounded-lg p-2.5">
+            <div class="font-mono text-xs font-bold text-neonCyan">${v.name}</div>
+            <div class="text-xs text-slate-300 mt-0.5 leading-relaxed">${v.detail}</div>
+          </div>
+        `).join('');
+        variantsBox.classList.remove('hidden');
+      } else {
+        variantsBox.classList.add('hidden');
+        variantsList.innerHTML = '';
+      }
+
+      const riskBadge = document.getElementById('inspect-risk-badge');
+      riskBadge.textContent = `${supp.riskLevel.toUpperCase()} RISK`;
+      riskBadge.className = `text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full ${getRiskBadgeClasses(supp.riskLevel)}`;
+
+      document.getElementById('inspect-mixing-notes').textContent = supp.mixingNotes;
+      updateInspectQtyLabel();
+
+      const equipBtn = document.getElementById('inspect-equip-btn');
+      const removeBtn = document.getElementById('inspect-remove-btn');
+      if (existing) {
+        equipBtn.textContent = 'Update Amount';
+        removeBtn.classList.remove('hidden');
+      } else {
+        equipBtn.textContent = '+ Add to List';
+        removeBtn.classList.add('hidden');
+      }
+
+      document.getElementById('inspect-modal').classList.remove('hidden');
+    }
+
+    function returnFromInspect() {
+      const target = state.inspectReturnModal;
+      closeModal('inspect-modal');
+      if (target === 'codex-modal') {
+        renderCodexGrid();
+        document.getElementById('codex-modal').classList.remove('hidden');
+      } else if (target === 'category-modal') {
+        openCategoryModal();
+      }
+    }
+
+    function updateInspectQtyLabel() {
+      const supp = getSupplementById(state.inspectedId);
+      if (!supp) return;
+      const totalDose = Number((supp.standardDose * state.inspectQty).toFixed(2));
+      document.getElementById('inspect-qty-display').textContent = `${totalDose}${supp.doseUnit}`;
+    }
+
+    function adjustInspectQty(delta) {
+      state.inspectQty = Math.max(1, Math.min(20, state.inspectQty + delta));
+      updateInspectQtyLabel();
+    }
+
+    function equipInspectedSupplement() {
+      if (!state.inspectedId) return;
+      const supp = getSupplementById(state.inspectedId);
+      const existing = state.cart.find(c => c.id === state.inspectedId);
+      const totalDose = Number((supp.standardDose * state.inspectQty).toFixed(2));
+
+      if (existing) {
+        existing.qty = state.inspectQty;
+        showToast(`Updated ${supp.shortName} to ${state.inspectQty}x (${totalDose}${supp.doseUnit})`, 'success');
+      } else {
+        state.cart.push({ id: state.inspectedId, qty: state.inspectQty, stockStatus: 'In Stock' });
+        showToast(`Added ${state.inspectQty}x ${supp.shortName} (${totalDose}${supp.doseUnit}) to list!`, 'success');
+      }
+
+      saveState();
+      closeModal('inspect-modal');
+      refreshAllDashboard();
+      if (!document.getElementById('cart-loadout-view').classList.contains('hidden')) {
+        renderCartView();
+      }
+    }
+
+    function removeInspectedSupplement() {
+      if (!state.inspectedId) return;
+      const supp = getSupplementById(state.inspectedId);
+      state.cart = state.cart.filter(c => c.id !== state.inspectedId);
+      saveState();
+      closeModal('inspect-modal');
+      refreshAllDashboard();
+      if (!document.getElementById('cart-loadout-view').classList.contains('hidden')) {
+        renderCartView();
+      }
+      showToast(`Removed ${supp ? supp.shortName : 'item'} from list`, 'info');
+    }
+
+    function getFilteredCodexSupplements() {
+      const query = document.getElementById('codex-search-input').value.trim().toLowerCase();
+      const riskFilter = document.getElementById('codex-risk-filter').value;
+
+      return SUPPLEMENTS_DB.filter(supp => {
+        const matchesQuery = !query ||
+          supp.name.toLowerCase().includes(query) ||
+          supp.shortName.toLowerCase().includes(query) ||
+          supp.functions.toLowerCase().includes(query) ||
+          supp.effects.toLowerCase().includes(query) ||
+          supp.deficiency.toLowerCase().includes(query) ||
+          supp.foods.toLowerCase().includes(query) ||
+          supp.category.toLowerCase().includes(query);
+        const matchesRisk = riskFilter === 'ALL' || supp.riskLevel === riskFilter;
+        return matchesQuery && matchesRisk;
+      });
+    }
+
+    function openCodexModal() {
+      document.getElementById('codex-search-input').value = '';
+      document.getElementById('codex-risk-filter').value = 'ALL';
+      updateDetailedModeUI();
+      renderCodexGrid();
+      document.getElementById('codex-modal').classList.remove('hidden');
+    }
+
+    function renderCodexGrid() {
+      const riskFilter = document.getElementById('codex-risk-filter').value;
+      const grid = document.getElementById('codex-grid');
+      const addAllBtn = document.getElementById('codex-add-all-btn');
+      const results = getFilteredCodexSupplements();
+
+      // Update dynamic "Add All" button label based on active risk filter
+      if (addAllBtn) {
+        const riskLabel = riskFilter === 'ALL' ? 'Shown' : `${riskFilter} Risk`;
+        addAllBtn.textContent = `+ Add All ${riskLabel} (${results.length})`;
+      }
+
+      if (results.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-8 text-sm text-slate-400">No supplements matched your search.</div>`;
+        return;
+      }
+
+      grid.innerHTML = results.map(supp => {
+        const inCart = state.cart.find(c => c.id === supp.id);
+        const hasVariants = Array.isArray(supp.variants) && supp.variants.length > 0;
+        const cardBorderStyle = state.detailedMode
+          ? getDetailedCardClasses(supp.riskLevel, inCart)
+          : `bg-obsidian/90 ${inCart ? 'border-neonCyan/60' : 'border-slate-800'} hover:border-neonCyan`;
+
+        return `
+          <div onclick="openInspectModal('${supp.id}', 'codex-modal')"
+            class="cursor-pointer border ${cardBorderStyle} rounded-xl p-3.5 flex flex-col justify-between gap-2.5 transition group">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-[10px] font-mono text-neonCyan uppercase">${supp.category}</span>
+                  ${hasVariants ? `<span class="text-[9px] font-mono px-1.5 py-0.2 rounded bg-purple-500/15 text-purple-300 border border-purple-500/30">${supp.variants.length} FORMS</span>` : ''}
+                </div>
+                <span class="text-[10px] font-mono px-2 py-0.5 rounded-full ${getRiskBadgeClasses(supp.riskLevel)}">${supp.riskLevel}</span>
+              </div>
+              <h4 class="font-display text-xs sm:text-sm font-bold text-white group-hover:text-neonCyan transition mt-1">${supp.name}</h4>
+              <p class="text-xs text-slate-400 line-clamp-2 mt-1">${supp.effects}</p>
+            </div>
+
+            <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between gap-2">
+              <span class="text-[11px] font-mono text-slate-300">Daily: <strong class="text-neonEmerald">${supp.rdaText}</strong></span>
+              <div class="flex items-center gap-1.5">
+                <button onclick="event.stopPropagation(); openInspectModal('${supp.id}', 'codex-modal')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200">
+                  Details
+                </button>
+                <button onclick="event.stopPropagation(); quickEquip('${supp.id}')" class="px-2.5 py-1 rounded-lg bg-neonCyan/20 hover:bg-neonCyan hover:text-obsidian text-neonCyan text-xs font-semibold border border-neonCyan/40 transition">
+                  ${inCart ? `+1 (${inCart.qty}x)` : '+ Add'}
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addAllFilteredInCodex() {
+      const results = getFilteredCodexSupplements();
+      const riskFilter = document.getElementById('codex-risk-filter').value;
+      const label = riskFilter === 'ALL' ? 'Filtered Results' : `${riskFilter} Risk`;
+      addManySupplements(results, label);
+    }
+
+    function quickEquip(id) {
+      const supp = getSupplementById(id);
+      const existing = state.cart.find(c => c.id === id);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        state.cart.push({ id, qty: 1, stockStatus: 'In Stock' });
+      }
+      saveState();
+      renderCodexGrid();
+      refreshAllDashboard();
+      showToast(`Added ${supp.shortName} to list!`, 'success');
+    }
+
+    function openCategoryModal() {
+      const grid = document.getElementById('category-modal-grid');
+      grid.innerHTML = CATEGORIES.map(cat => {
+        const matchingSupps = cat.id === 'ALL'
+          ? SUPPLEMENTS_DB
+          : SUPPLEMENTS_DB.filter(s => s.category === cat.id);
+        const isActive = state.selectedCategory === cat.id;
+
+        return `
+          <div class="p-3.5 rounded-xl border transition flex flex-col justify-between gap-2.5 ${
+              isActive
+                ? 'bg-neonEmerald/15 border-neonEmerald shadow-emerald-glow'
+                : 'bg-obsidian/90 border-slate-800 hover:border-neonEmerald/50'
+            }">
+            <div>
+              <div class="flex items-start justify-between gap-2 w-full">
+                <button onclick="selectCategory('${cat.id}')" class="text-left font-display text-xs sm:text-sm font-bold text-white hover:text-neonEmerald flex items-center gap-2 transition">
+                  <span>${cat.icon}</span> ${cat.label}
+                </button>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <span class="text-xs font-mono px-2 py-0.5 rounded bg-slate-800 text-neonEmerald">${matchingSupps.length}</span>
+                  ${cat.id !== 'ALL' ? `
+                    <button onclick="addAllInCategoryById('${cat.id}')"
+                      class="text-[11px] font-semibold px-2 py-0.5 rounded bg-neonEmerald/20 hover:bg-neonEmerald hover:text-obsidian text-neonEmerald border border-neonEmerald/40 transition">
+                      + Add All
+                    </button>
+                  ` : ''}
+                </div>
+              </div>
+              <p onclick="selectCategory('${cat.id}')" class="cursor-pointer text-xs text-slate-400 leading-snug mt-1">${cat.desc}</p>
+            </div>
+
+            ${cat.id !== 'ALL' ? `
+              <div class="flex flex-wrap gap-1 pt-2 border-t border-slate-800/80">
+                ${matchingSupps.map(s => `
+                  <button onclick="openInspectModal('${s.id}', 'category-modal')"
+                    class="text-[10px] font-medium px-2 py-0.5 rounded bg-slate-900 hover:bg-neonCyan hover:text-obsidian text-slate-300 border border-slate-700 transition">
+                    ${s.shortName}
+                  </button>
+                `).join('')}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('category-modal').classList.remove('hidden');
+    }
+
+    function closeModal(modalId) {
+      document.getElementById(modalId).classList.add('hidden');
+    }
+
+    function closeModalOnBackdrop(event, modalId) {
+      if (event.target.id === modalId) {
+        closeModal(modalId);
+      }
+    }
+
+    // 10. MASTER REFRESH & INITIALIZATION
+    function refreshAllDashboard() {
+      updateDetailedModeUI();
+      renderCategoryStrip();
+      renderSupplementStrip();
+      renderOverdosePieChart();
+      renderRiskMeterAndCartSummary();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      refreshAllDashboard();
+    });
+  </script>
+</body>
+</html>
